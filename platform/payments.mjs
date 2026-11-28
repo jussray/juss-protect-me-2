@@ -3,7 +3,11 @@
 // Direct Stripe checkout and local webhook fulfillment are permanently closed
 // until a verified per-subject JussPay entitlement bridge replaces them.
 import { addUser, getUserByEmail, listUsers, recordPayment, saveUser } from './store.mjs';
-import { jusspayPlan, validateJusspayActivation } from './jusspay-contract.mjs';
+import { jusspayPlan, jusspayPlansForProduct, validateJusspayActivation } from './jusspay-contract.mjs';
+
+// This Worker's product in the JussPay contract. The checkout tier
+// chooser offers exactly this product's plans from the contract mirror.
+const SITE_PRODUCT_ID = 'protect-model-two';
 
 const enc = new TextEncoder();
 function hex(bytes) { return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
@@ -156,7 +160,26 @@ export function createPayments({ store, fetchImpl = fetch }) {
 
 
       if (pathname === '/checkout' && request.method === 'GET') {
-        return html(pageShell('Checkout', `<div class="card"><h1>Enrollment opens at launch</h1><p class="sub">JussPay is the billing authority. Paid enrollment is not active yet, and this page collects no payment or sign-up details.</p></div>`));
+        // Pricing tiers (founder decision, 2026-11-28): this product offers
+        // Everyday and Business tiers — customer-type pricing for the same
+        // product, with no feature differences. The chosen plan id is the
+        // exact value a JussPay checkout session carries in its metadata,
+        // and activation resolves it through the JussPay contract adapter.
+        // Enrollment itself stays closed until JussPay opens it: this page
+        // collects no payment or sign-up details.
+        const tiers = jusspayPlansForProduct(SITE_PRODUCT_ID);
+        const tierPrice = (plan) => `$${(plan.amount / 100).toFixed(2)}`;
+        const tierLabel = (plan) => (plan.tier === 'business' ? 'Business' : 'Everyday');
+        const chosenId = url.searchParams.get('plan');
+        if (chosenId !== null) {
+          const plan = jusspayPlan(chosenId);
+          if (!plan || plan.product_id !== SITE_PRODUCT_ID) {
+            return html(pageShell('Checkout', `<div class="card"><h1>That plan is not offered here</h1><p class="sub">The plan in this link is not one of this product's pricing tiers, so nothing was selected. <a href="/checkout">See this product's tiers</a>.</p></div>`), 400);
+          }
+          return html(pageShell('Checkout', `<div class="card"><h1>Enrollment opens at launch</h1><p>Your tier choice: <b>${escapeHtml(plan.name)} — ${tierLabel(plan)}</b>, ${tierPrice(plan)} per month.</p><p class="sub">JussPay is the billing authority. Paid enrollment is not active yet, and this page collects no payment or sign-up details. When enrollment opens, checkout carries this exact plan (<code>plan=${escapeHtml(plan.id)}</code>), and an account activates only when JussPay verifies the payment.</p><p style="margin-top:12px"><a href="/checkout">Choose a different tier</a></p></div>`));
+        }
+        const options = tiers.map((plan) => `<label style="text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)"><input type="radio" name="plan" value="${escapeHtml(plan.id)}" required>${tierLabel(plan)} — ${tierPrice(plan)} per month</label>`).join('');
+        return html(pageShell('Checkout', `<div class="card"><h1>Enrollment opens at launch</h1><p class="sub">JussPay is the billing authority. Paid enrollment is not active yet, and this page collects no payment or sign-up details.</p><form method="get" action="/checkout"><p style="margin-top:16px">Choose your pricing tier:</p>${options}<p class="sub" style="margin-top:12px">Everyday and Business are pricing tiers for the same product, priced for individuals and for businesses. The tiers do not change the product's features.</p><button type="submit">Continue with this tier</button></form></div>`));
       }
 
       if (pathname === '/checkout/success' && request.method === 'GET') {
