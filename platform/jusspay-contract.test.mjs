@@ -3,7 +3,9 @@ import { createHmac } from 'node:crypto';
 import test from 'node:test';
 import {
   JUSSPAY_TEST_PLANS,
+  JUSSPAY_UNPUBLISHED_PLANS,
   jusspayPlan,
+  jusspayPlansForProduct,
   jusspayPriceMatches,
   jusspaySessionMatches,
   validateJusspayActivation,
@@ -73,6 +75,45 @@ test('activation verdict: unknown plan and live mode fail closed', async () => {
   assert.equal(jusspayPlan('gold'), null);
 });
 
+test('business tiers are in the contract at founder pricing, unpublished', () => {
+  const oneBiz = jusspayPlan('one_business');
+  const twoBiz = jusspayPlan('two_business');
+  assert.equal(oneBiz.amount, 999);
+  assert.equal(twoBiz.amount, 2900);
+  assert.equal(oneBiz.currency, 'usd');
+  assert.equal(twoBiz.currency, 'usd');
+  assert.equal(oneBiz.product_id, 'protect-model-one');
+  assert.equal(twoBiz.product_id, 'protect-model-two');
+  assert.equal(oneBiz.tier, 'business');
+  assert.equal(twoBiz.tier, 'business');
+  assert.equal(jusspayPlan('one').tier, 'everyday');
+  assert.equal(jusspayPlan('two').tier, 'everyday');
+  // No Stripe IDs exist for the business tiers yet — never invented.
+  assert.equal(oneBiz.price_id, null);
+  assert.equal(twoBiz.price_id, null);
+  assert.equal(oneBiz.stripe_product_id, null);
+  assert.equal(oneBiz.published, false);
+  assert.deepEqual(jusspayPlansForProduct('protect-model-one').map((p) => p.id), ['one', 'one_business']);
+  assert.deepEqual(jusspayPlansForProduct('protect-model-two').map((p) => p.id), ['two', 'two_business']);
+  assert.deepEqual(jusspayPlansForProduct('protect-model-three'), []);
+});
+
+test('business tier activation fails closed as unpublished — no price lookup attempted', async () => {
+  const env = { STRIPE_MODE: 'test', STRIPE_SECRET_KEY: API_KEY };
+  const noFetch = async () => { throw Error('Unpublished plans must not trigger a price lookup'); };
+  const biz = JUSSPAY_UNPUBLISHED_PLANS.two_business;
+  assert.deepEqual(
+    await validateJusspayActivation({ env, session: sessionFixture(biz), fetchImpl: noFetch }),
+    { ok: false, reason: 'jusspay_plan_not_published' },
+  );
+  assert.deepEqual(
+    await validateJusspayActivation({ env: { ...env, STRIPE_MODE: 'live' }, session: sessionFixture(biz), fetchImpl: noFetch }),
+    { ok: false, reason: 'jusspay_plan_not_published' },
+  );
+  assert.equal(jusspayPriceMatches(priceFixture(TWO), biz), false);
+  assert.equal(jusspayPriceMatches(priceFixture(TWO), JUSSPAY_UNPUBLISHED_PLANS.one_business), false);
+});
+
 // ---- canonical JussPay owns billing. Legacy product Stripe paths fail closed. ----
 
 test('product fixtures use canonical JussPay product identifiers', () => {
@@ -130,6 +171,37 @@ test('checkout and success return stay closed even with payment secrets configur
   assert.match(html, /Account verification required/);
   assert.doesNotMatch(html, /protection is ON/i);
   assert.doesNotMatch(html, /jp2_[A-Za-z0-9]/);
+});
+
+test('checkout offers both pricing tiers and carries the chosen plan', async () => {
+  const payments = createPayments({ store: createStore({}), fetchImpl: async () => { throw Error('Provider must not be called'); } });
+  const base = await payments.fetch(new Request('https://protect.example/checkout'), {});
+  assert.equal(base.status, 200);
+  const baseHtml = await base.text();
+  assert.match(baseHtml, /Everyday — \$19\.00 per month/);
+  assert.match(baseHtml, /Business — \$29\.00 per month/);
+  assert.match(baseHtml, /value="two"/);
+  assert.match(baseHtml, /value="two_business"/);
+  assert.match(baseHtml, /tiers do not change the product's features/);
+  assert.match(baseHtml, /Enrollment opens at launch/);
+  const chosen = await payments.fetch(new Request('https://protect.example/checkout?plan=two_business'), {});
+  assert.equal(chosen.status, 200);
+  const chosenHtml = await chosen.text();
+  assert.match(chosenHtml, /Protect Model Two — Business/);
+  assert.match(chosenHtml, /\$29\.00 per month/);
+  assert.match(chosenHtml, /plan=two_business/);
+  assert.match(chosenHtml, /Enrollment opens at launch/);
+  const everyday = await payments.fetch(new Request('https://protect.example/checkout?plan=two'), {});
+  assert.equal(everyday.status, 200);
+  assert.match(await everyday.text(), /plan=two</);
+});
+
+test('checkout rejects plans that are not this product\u2019s tiers', async () => {
+  const payments = createPayments({ store: createStore({}), fetchImpl: async () => { throw Error('Provider must not be called'); } });
+  for (const bad of ['one', 'one_business', 'gold', '']) {
+    const res = await payments.fetch(new Request(`https://protect.example/checkout?plan=${bad}`), {});
+    assert.equal(res.status, 400, `plan=${bad || '(empty)'} must be rejected on Model Two`);
+  }
 });
 
 

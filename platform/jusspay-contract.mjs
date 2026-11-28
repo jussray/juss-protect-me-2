@@ -12,6 +12,16 @@
 // stops — that is deliberate. Live plans enter this file only when JussPay
 // publishes them in its contract (the Stripe activation gate).
 //
+// Pricing tiers (founder decision, 2026-11-28): each product ships two
+// tiers — Everyday (individual pricing) and Business (business pricing).
+// A tier is customer-type pricing ONLY: same product, no feature
+// differences. The Business fixtures carry the founder's amounts but no
+// Stripe product or price IDs yet — JussPay has not published them — so
+// they sit in JUSSPAY_UNPUBLISHED_PLANS and activation fails closed for
+// them, exactly as unpublished live plans do. Never invent a Stripe ID:
+// a business plan becomes activatable only when JussPay publishes its
+// real fixture and it moves into the published map with its price_id.
+//
 // Revocation paths (subscription deleted, payment failed) do not consult
 // this adapter: removing an entitlement never needs proof of entitlement.
 
@@ -21,6 +31,8 @@ export const JUSSPAY_TEST_PLANS = Object.freeze({
     name: 'Protect Model One',
     product_id: 'protect-model-one',
     merchant_id: 'jussco',
+    tier: 'everyday',
+    published: true,
     stripe_product_id: 'prod_VZRcwIn9d0aHqX',
     price_id: 'price_1UYIjBRs4gw4sfJHThjLPcpS',
     amount: 499,
@@ -32,6 +44,8 @@ export const JUSSPAY_TEST_PLANS = Object.freeze({
     name: 'Protect Model Two',
     product_id: 'protect-model-two',
     merchant_id: 'jussco',
+    tier: 'everyday',
+    published: true,
     stripe_product_id: 'prod_VZRc42RZZVrCS9',
     price_id: 'price_1UYIjDRs4gw4sfJHm94eRNsJ',
     amount: 1900,
@@ -40,8 +54,51 @@ export const JUSSPAY_TEST_PLANS = Object.freeze({
   }),
 });
 
+// Founder-priced tiers JussPay has not published yet. price_id and
+// stripe_product_id stay null until JussPay publishes the real fixtures;
+// validateJusspayActivation refuses these plans before any price lookup.
+export const JUSSPAY_UNPUBLISHED_PLANS = Object.freeze({
+  one_business: Object.freeze({
+    id: 'one_business',
+    name: 'Protect Model One',
+    product_id: 'protect-model-one',
+    merchant_id: 'jussco',
+    tier: 'business',
+    published: false,
+    stripe_product_id: null,
+    price_id: null,
+    amount: 999,
+    currency: 'usd',
+    origin: 'https://protect.jussco.company',
+  }),
+  two_business: Object.freeze({
+    id: 'two_business',
+    name: 'Protect Model Two',
+    product_id: 'protect-model-two',
+    merchant_id: 'jussco',
+    tier: 'business',
+    published: false,
+    stripe_product_id: null,
+    price_id: null,
+    amount: 2900,
+    currency: 'usd',
+    origin: 'https://protect2.jussco.company',
+  }),
+});
+
 export function jusspayPlan(key) {
-  return Object.hasOwn(JUSSPAY_TEST_PLANS, key) ? JUSSPAY_TEST_PLANS[key] : null;
+  if (Object.hasOwn(JUSSPAY_TEST_PLANS, key)) return JUSSPAY_TEST_PLANS[key];
+  if (Object.hasOwn(JUSSPAY_UNPUBLISHED_PLANS, key)) return JUSSPAY_UNPUBLISHED_PLANS[key];
+  return null;
+}
+
+// Every tier offered for one product, Everyday first — the checkout
+// tier chooser renders exactly this list, so a plan that is not in the
+// contract can never be offered or carried.
+export function jusspayPlansForProduct(product_id) {
+  return [...Object.values(JUSSPAY_TEST_PLANS), ...Object.values(JUSSPAY_UNPUBLISHED_PLANS)]
+    .filter((plan) => plan.product_id === product_id)
+    .sort((a, b) => (a.tier === b.tier ? 0 : a.tier === 'everyday' ? -1 : 1));
 }
 
 // Mirror of JussPay's priceMatches: the provider price object must be the
@@ -82,6 +139,13 @@ export function jusspaySessionMatches(session, plan) {
 export async function validateJusspayActivation({ env, session, fetchImpl = fetch }) {
   const plan = jusspayPlan(session?.metadata?.plan);
   if (!plan) return { ok: false, reason: 'plan_not_in_jusspay_contract' };
+  if (!plan.price_id) {
+    // Known to the contract but not published by JussPay yet (today: the
+    // Business tiers). Activation waits for the published fixture instead
+    // of trusting raw payloads — and never looks up a price that does
+    // not exist.
+    return { ok: false, reason: 'jusspay_plan_not_published' };
+  }
   if ((env.STRIPE_MODE || 'test') !== 'test') {
     // JussPay's published contract is test-mode today. In live mode there
     // is nothing canonical to validate against yet, so activation waits
