@@ -14,7 +14,7 @@
     "./counter-pressure": "./authority/counter-pressure.mjs"
   },
   "scripts": {
-    "test": "node --test shield/shield.test.mjs artifact/artifact-boundary.test.mjs evidence/evidence-ledger.test.mjs hallway/protocol.test.mjs authority/intent.test.mjs authority/counter-pressure.test.mjs muse-provider.test.mjs && python3 gate/test_worlds_gate.py && python3 contract/scripts/test_preflight.py",
+    "test": "node --test shield/shield.test.mjs artifact/artifact-boundary.test.mjs evidence/evidence-ledger.test.mjs hallway/protocol.test.mjs authority/intent.test.mjs authority/counter-pressure.test.mjs muse-provider.test.mjs platform/jusspay-contract.test.mjs platform/gateway.test.mjs platform/gateway-launch-gates.test.mjs && python3 gate/test_worlds_gate.py && python3 contract/scripts/test_preflight.py && python3 gate/test_ip_review.py",
     "test:artifact": "node --test artifact/artifact-boundary.test.mjs",
     "test:evidence": "node --test evidence/evidence-ledger.test.mjs",
     "test:hallway": "node --test hallway/protocol.test.mjs",
@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",
-    "wrangler": "4.118.0"
+    "wrangler": "4.163.0"
   },
   "files": [
     "README.md",
@@ -52,7 +52,9 @@
     "e2e/shield.spec.mjs",
     "playwright.config.mjs",
     "examples/",
-    "docs/",
+    "docs/README.md",
+    "docs/SUMMARY.md",
+    "docs/security-evidence-spine.md",
     "contract/SKILL.md",
     "contract/court.json",
     "contract/references/",
@@ -60,6 +62,9 @@
     "contract/scripts/",
     "shield/example/worker.mjs",
     "shield/example/wrangler.jsonc",
-    "shield/example/public/index.html"
+    "shield/example/public/index.html",
+    "gate/ip_review.py",
+    "gate/test_ip_review.py",
+    "docs/ip-defense.md"
   ]
 }
