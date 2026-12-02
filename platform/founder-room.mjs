@@ -17,6 +17,44 @@
 
 const enc = new TextEncoder();
 
+const MAX_MUSE_REQUEST_BYTES = 6_000;
+
+function museJson(status, payload) {
+  return Response.json(payload, { status, headers: {
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  } });
+}
+
+async function boundedMuseRequest(request) {
+  const declared = Number(request.headers.get('content-length') ?? 0);
+  if (declared > MAX_MUSE_REQUEST_BYTES) return { error: 'payload_too_large' };
+  if (!request.body) return { error: 'invalid_json' };
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let received = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.byteLength;
+      if (received > MAX_MUSE_REQUEST_BYTES) {
+        try { await reader.cancel(); } catch { /* limit stands */ }
+        return { error: 'payload_too_large' };
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+    return { value: JSON.parse(text) };
+  } catch {
+    return { error: 'invalid_json' };
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+
 function hex(bytes) {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -189,6 +227,7 @@ export function createFounderRoom(opts = {}) {
     shieldStat: opts.shieldStat || TWO_SHIELD_STAT,
     statsProvider: opts.statsProvider || null,
     membersProvider: opts.membersProvider || null,
+    museProvider: opts.museProvider || null,
   };
   async function liveAndStats(env) {
     const members = cfg.membersProvider ? await cfg.membersProvider(env) : null;
@@ -235,6 +274,42 @@ export function createFounderRoom(opts = {}) {
             'Set-Cookie': `pf_session=${encodeURIComponent(s.value)}; Path=/founder; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_TTL_MS / 1000}`,
           },
         });
+      }
+      if (pathname === '/founder/muse' && request.method === 'POST') {
+        const session = configured && (await readSession(request, env));
+        if (!session) return museJson(401, { error: 'unauthorized' });
+        if (request.headers.get('origin') !== new URL(request.url).origin) {
+          return museJson(403, { error: 'origin_mismatch' });
+        }
+        if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+          return museJson(415, { error: 'unsupported_content_type' });
+        }
+        const input = await boundedMuseRequest(request);
+        if (input.error === 'payload_too_large') return museJson(413, { error: input.error });
+        if (input.error) return museJson(400, { error: 'invalid_json' });
+        const data = input.value;
+        if (!data || typeof data !== 'object' || Array.isArray(data)
+          || typeof data.prompt !== 'string' || !data.prompt.trim() || data.prompt.length > 4_000) {
+          return museJson(400, { error: 'invalid_prompt' });
+        }
+        if (data.sensitivity !== undefined && data.sensitivity !== 'standard') {
+          return museJson(403, { error: 'sensitivity_not_authorized' });
+        }
+        if (!cfg.museProvider || typeof cfg.museProvider.invoke !== 'function') {
+          return museJson(503, { error: 'muse_not_configured' });
+        }
+        try {
+          const result = await cfg.museProvider.invoke({ prompt: data.prompt.trim(), sensitivity: 'standard' });
+          if (result?.authority !== 'none' || result?.state !== 'INTEGRATED'
+            || typeof result?.text !== 'string' || typeof result?.evidenceRef !== 'string') {
+            return museJson(502, { error: 'provider_unavailable' });
+          }
+          return museJson(200, {
+            state: 'INTEGRATED', text: result.text, evidenceRef: result.evidenceRef, authority: 'none',
+          });
+        } catch {
+          return museJson(502, { error: 'provider_unavailable' });
+        }
       }
       if (pathname === '/founder/room' && request.method === 'GET') {
         const s = configured && (await readSession(request, env));

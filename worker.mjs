@@ -3,6 +3,7 @@ import { createFounderRoom } from './platform/founder-room.mjs';
 import { createPayments } from './platform/payments.mjs';
 import { createGateway } from './platform/gateway.mjs';
 import { createStore, listUsers, statsFromStore } from './platform/store.mjs';
+import { createMuseProvider } from './muse-provider.mjs';
 
 // The public route reports this Worker's deployment only. It does not
 // claim to protect external repositories, devices, or unrelated apps.
@@ -12,8 +13,8 @@ const app = {
     // Product platform (founder room, checkout, gateway) — routes are
     // served by this Worker; anything unconfigured answers honestly.
     const store = createStore(env);
-    if (pathname === '/founder' || pathname.startsWith('/founder/') || pathname === '/api/founder/state') {
-      return createFounderRoom({ statsProvider: () => statsFromStore(store), membersProvider: () => listUsers(store) }).fetch(request, env);
+    if (pathname === '/founder' || pathname.startsWith('/founder/') || pathname === '/api/founder/state' || pathname === '/founder/muse') {
+      return createFounderRoom({ statsProvider: () => statsFromStore(store), membersProvider: () => listUsers(store), museProvider: createMuseProvider(env) }).fetch(request, env);
     }
     if (pathname === '/buy' || pathname === '/webhooks/stripe' || pathname === '/checkout' || pathname.startsWith('/checkout/') || pathname === '/account' || pathname === '/account/rotate' || pathname === '/account/policy') {
       return createPayments({ store }).fetch(request, env);

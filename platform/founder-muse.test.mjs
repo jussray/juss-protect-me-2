@@ -59,15 +59,15 @@ test('bad, restricted or oversized requests fail without provider egress', async
   const env = await fixtureEnv();
   const cookie = await founderCookie(room, env);
   const bad = [
-    { prompt: '' },
-    { prompt: 12 },
-    { prompt: 'x'.repeat(4100) },
-    { prompt: 'hello', sensitivity: 'restricted' },
-    { prompt: 'hello', sensitivity: 'unknown' },
+    [{ prompt: '' }, 400],
+    [{ prompt: 12 }, 400],
+    [{ prompt: 'x'.repeat(4100) }, 400],
+    [{ prompt: 'hello', sensitivity: 'restricted' }, 403],
+    [{ prompt: 'hello', sensitivity: 'unknown' }, 403],
   ];
-  for (const payload of bad) {
+  for (const [payload, status] of bad) {
     const response = await room.fetch(request(cookie, payload), env);
-    assert.ok(response.status >= 400, JSON.stringify(payload).slice(0,100));
+    assert.equal(response.status, status);
   }
   assert.equal(calls, 0);
 });
