@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -221,4 +222,25 @@ test('telemetry redacts hostile paths and user agents while preserving verifiabl
   assert.equal(await verifyReceipt(sanitized, secret), true);
   assert.equal(await verifyReceipt(sanitized, 'wrong-key'), false);
   assert.equal(original.event.pathname, privatePath);
+});
+
+// Preview-only configuration must never borrow production state or authority.
+test('preview resource bindings are isolated from production', () => {
+  const cfg = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  for (const binding of ["SHIELD_RATE_LIMITER","GATEWAY_MEMBER_LIMITER"]) {
+    const prod = cfg.ratelimits.find((x) => x.name === binding);
+    const preview = cfg.previews.ratelimits.find((x) => x.name === binding);
+    assert.ok(prod, 'production limiter missing');
+    assert.ok(preview, 'preview limiter missing');
+    assert.notEqual(String(preview.namespace_id), String(prod.namespace_id));
+    assert.ok(preview.simple.limit > 0);
+    assert.ok(preview.simple.period > 0);
+  }
+  const prodKv = cfg.kv_namespaces.find((x) => x.binding === 'USERS_KV');
+  const previewKv = cfg.previews.kv_namespaces.find((x) => x.binding === 'USERS_KV');
+  assert.ok(prodKv && previewKv);
+  assert.notEqual(previewKv.id, prodKv.id);
+  for (const secret of ['SESSION_SECRET', 'STRIPE_SECRET_KEY', 'MODEL_API_KEY', 'FOUNDER_PASSWORD', 'SHIELD_SECRET']) {
+    assert.equal(Object.hasOwn(cfg.previews.vars ?? {}, secret), false);
+  }
 });

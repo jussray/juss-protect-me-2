@@ -2,12 +2,45 @@
   "name": "juss-protect-me-2",
   "main": "./worker.mjs",
   "compatibility_date": "2026-10-15",
-  "vars": { "FOUNDER_EMAIL": "founder@jussco.company", "FOUNDER_SALT": "522f4db95eb15e6844c660932f51ccb6" },
+  "vars": {
+    "FOUNDER_EMAIL": "founder@jussco.company",
+    "FOUNDER_SALT": "522f4db95eb15e6844c660932f51ccb6"
+  },
   "previews": {
-    "vars": { "FOUNDER_EMAIL": "founder-preview@invalid.example", "FOUNDER_SALT": "preview-only-not-a-secret" }
+    "vars": {
+      "FOUNDER_EMAIL": "founder-preview@invalid.example",
+      "FOUNDER_SALT": "preview-only-not-a-secret"
+    },
+    "ratelimits": [
+      {
+        "name": "SHIELD_RATE_LIMITER",
+        "namespace_id": "21001002",
+        "simple": {
+          "limit": 120,
+          "period": 60
+        }
+      },
+      {
+        "name": "GATEWAY_MEMBER_LIMITER",
+        "namespace_id": "21001004",
+        "simple": {
+          "limit": 60,
+          "period": 60
+        }
+      }
+    ],
+    "kv_namespaces": [
+      {
+        "binding": "USERS_KV",
+        "id": "ddcf6b9721cf49fbb37b6f5551fa9fa4"
+      }
+    ]
   },
   "kv_namespaces": [
-    { "binding": "USERS_KV", "id": "0ca2131926744e449af8959b56ff00d7" }
+    {
+      "binding": "USERS_KV",
+      "id": "0ca2131926744e449af8959b56ff00d7"
+    }
   ],
   "assets": {
     "directory": "./public",
