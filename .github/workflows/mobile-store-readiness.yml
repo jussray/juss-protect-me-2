@@ -1,0 +1,30 @@
+name: Protect Two Mobile Source Readiness
+on:
+  push:
+    branches: [main, feat/protect-two-native-review-20261203]
+    paths: ['mobile/**', 'gate/**', 'examples/worlds.example.json', '.github/workflows/mobile-store-readiness.yml']
+  pull_request:
+    paths: ['mobile/**', 'gate/**', 'examples/worlds.example.json', '.github/workflows/mobile-store-readiness.yml']
+permissions:
+  contents: read
+jobs:
+  native-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact checkout
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --prefix mobile --ignore-scripts --no-audit --no-fund
+      - run: python3 gate/test_worlds_gate.py
+      - run: npm --prefix mobile run verify
+      - run: npm --prefix mobile run export:ios
+      - run: npm --prefix mobile run export:android

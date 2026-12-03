@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {reviewReport,sample} from '../review.mjs';
+const root=fileURLToPath(new URL('../../',import.meta.url));
+test('example is produced by the actual Python Gate, not a second engine',()=>{const report=JSON.parse(execFileSync('python3',['gate/worlds_gate.py','examples/worlds.example.json','--json'],{cwd:root,encoding:'utf8',timeout:15000}));assert.deepEqual(JSON.parse(sample),report);const r=reviewReport(sample);assert.equal(r.status,'REPORTED_POSTURE');assert.deepEqual(r.worlds.map(w=>[w.id,w.reportedStatus]),report.worlds.map(w=>[w.world,w.status]));});
+test('all imported claims, including healthy status, remain unverified',()=>{const r=reviewReport(sample);assert.equal(r.evidence,'UNVERIFIED');assert.equal(r.authority,'NONE');assert.ok(r.worlds.some(w=>w.reportedStatus==='HEALTHY'));});
+test('malformed, oversized, empty or duplicate reports are rejected',()=>{const doc=JSON.parse(sample);for(const input of ['', '{}','x'.repeat(65537),JSON.stringify({...doc,worlds:[]}),JSON.stringify({...doc,worlds:[doc.worlds[0],doc.worlds[0]]}),JSON.stringify({...doc,worlds:[{...doc.worlds[0],status:'APPROVED'}]})])assert.equal(reviewReport(input).status,'INVALID_REPORT');});
+test('raw evidence and requested authority are not copied into the display model',()=>{const doc=JSON.parse(sample);doc.authority='APPROVED';doc.worlds[0].proof=['private-fixture-value'];doc.worlds[0].next_gate='private-fixture-instruction';const r=reviewReport(JSON.stringify(doc));assert.equal(r.authority,'NONE');assert.doesNotMatch(JSON.stringify(r),/private-fixture|APPROVED/);});
+test('missing lists and unknown world identifiers fail closed',()=>{const doc=JSON.parse(sample);for(const patch of [{blocked:'none'},{world:'https://example.org'},{proof:null}])assert.equal(reviewReport(JSON.stringify({...doc,worlds:[{...doc.worlds[0],...patch}]})).status,'INVALID_REPORT');});
