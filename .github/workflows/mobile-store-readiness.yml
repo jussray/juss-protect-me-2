@@ -2,9 +2,7 @@ name: Protect Two Mobile Source Readiness
 on:
   push:
     branches: [main, feat/protect-two-native-review-20261203]
-    paths: ['mobile/**', 'gate/**', 'examples/worlds.example.json', '.github/workflows/mobile-store-readiness.yml']
   pull_request:
-    paths: ['mobile/**', 'gate/**', 'examples/worlds.example.json', '.github/workflows/mobile-store-readiness.yml']
 permissions:
   contents: read
 jobs:
