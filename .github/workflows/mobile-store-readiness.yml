@@ -23,7 +23,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: npm install --prefix mobile --ignore-scripts --no-audit --no-fund
+      - name: Require committed mobile dependency lockfile
+        run: git ls-files --error-unmatch mobile/package-lock.json
+      - name: Install exact locked dependencies
+        run: npm ci --prefix mobile --ignore-scripts --no-audit --no-fund
+      - name: Verify Expo SDK dependency compatibility
+        working-directory: mobile
+        run: npx --no-install expo install --check
       - run: python3 gate/test_worlds_gate.py
       - run: npm --prefix mobile run verify
       - run: npm --prefix mobile run export:ios
