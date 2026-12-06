@@ -257,3 +257,36 @@ test('dedicated member KV cannot overwrite the other product entitlement', async
   assert.equal((await listUsers(one)).length, 1);
   assert.equal((await listUsers(two)).length, 1);
 });
+
+
+test('central membership status is bearer-authenticated, read-only and site-scoped', async () => {
+  const payments = createPayments({store:createStore({})});
+  const now=Math.floor(Date.now()/1000);
+  let calls=0;
+  let upstream=Response.json({entitlements:[{product:'protect_two_business',entitlements:['fixture.member'],until:now+600},{product:'protect_one',entitlements:['fixture.other'],until:now+900}]});
+  const env={JUSSPAY_MEMBERSHIP_READ_ENABLED:'true',JUSSPAY:{fetch:async req=>{
+    calls++;
+    assert.equal(new URL(req.url).pathname,'/entitlements');
+    assert.equal(req.method,'GET');
+    assert.equal(req.redirect,'manual');
+    assert.equal(req.headers.get('authorization'),'Bearer visitor-fixture');
+    return upstream.clone();
+  }}};
+  const request=(headers={},method='GET')=>new Request('https://site.example/account/billing-status?product=protect_one',{method,headers});
+  assert.equal((await payments.fetch(request(),env)).status,401);
+  assert.equal((await payments.fetch(request({authorization:'Bearer visitor-fixture'}),{})).status,503);
+  assert.equal((await payments.fetch(request({authorization:'Bearer visitor-fixture'},'POST'),env)).status,405);
+  assert.equal(calls,0);
+  const res=await payments.fetch(request({authorization:'Bearer visitor-fixture'}),env);
+  assert.equal(res.status,200);
+  assert.equal(res.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await res.json(),{active:true,plans:[{product:'protect_two_business',until:now+600}]});
+  upstream=Response.json({entitlements:[{product:'protect_one',entitlements:['fixture.other'],until:now+900},{product:'protect_two',entitlements:['fixture.member'],until:now-1}]});
+  assert.deepEqual(await (await payments.fetch(request({authorization:'Bearer visitor-fixture'}),env)).json(),{active:false,plans:[]});
+  upstream=new Response(null,{status:302,headers:{location:'https://untrusted.example'}});
+  assert.equal((await payments.fetch(request({authorization:'Bearer visitor-fixture'}),env)).status,503);
+  upstream=new Response(null,{status:401});
+  assert.equal((await payments.fetch(request({authorization:'Bearer visitor-fixture'}),env)).status,401);
+  upstream=Response.json({entitlements:'invalid'});
+  assert.equal((await payments.fetch(request({authorization:'Bearer visitor-fixture'}),env)).status,503);
+});
