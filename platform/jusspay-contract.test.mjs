@@ -274,6 +274,9 @@ test('central membership status is bearer-authenticated, read-only and site-scop
   }}};
   const request=(headers={},method='GET')=>new Request('https://site.example/account/billing-status?product=protect_one',{method,headers});
   assert.equal((await payments.fetch(request(),env)).status,401);
+  for (const value of ['Bearer two words', 'Bearer token,other', 'Bearer token=middle']) {
+    assert.equal((await payments.fetch(request({authorization:value}),env)).status,401);
+  }
   assert.equal((await payments.fetch(request({authorization:'Bearer visitor-fixture'}),{})).status,503);
   assert.equal((await payments.fetch(request({authorization:'Bearer visitor-fixture'},'POST'),env)).status,405);
   assert.equal(calls,0);
