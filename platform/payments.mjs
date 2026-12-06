@@ -100,6 +100,38 @@ export function createPayments({ store, fetchImpl = fetch }) {
       const url = new URL(request.url);
       const { pathname } = url;
 
+      // Read-only membership status; JussPay authenticates the visitor and owns paid access.
+      // This does not create local accounts, issue keys or activate checkout.
+      if (pathname === '/account/billing-status') {
+        const reply = (body,status=200) => new Response(JSON.stringify(body), {
+          status, headers: {'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'}
+        });
+        if (request.method !== 'GET') return reply({error:'method_not_allowed'},405);
+        const authorization = request.headers.get('authorization');
+        if (!authorization || !/^Bearer [A-Za-z0-9._~+\/-]+=*$/.test(authorization) || authorization.length>8192)
+          return reply({error:'authentication_required'},401);
+        if (env.JUSSPAY_MEMBERSHIP_READ_ENABLED !== 'true' || typeof env.JUSSPAY?.fetch !== 'function')
+          return reply({error:'billing_unavailable'},503);
+        try {
+          const response = await env.JUSSPAY.fetch(new Request('https://billing.internal/entitlements', {
+            method:'GET',headers:{authorization},redirect:'manual'
+          }));
+          if (response.status===401 || response.status===403) return reply({error:'authentication_required'},401);
+          if (!response.ok) return reply({error:'billing_unavailable'},503);
+          const data=await response.json();
+          if (!Array.isArray(data?.entitlements)) return reply({error:'billing_unavailable'},503);
+          const allowed=new Set(['protect_two','protect_two_business']);
+          const now=Math.floor(Date.now()/1000);
+          const plans=data.entitlements.filter(row=>row && allowed.has(row.product) &&
+            Number.isSafeInteger(row.until) && row.until>now && Array.isArray(row.entitlements) &&
+            row.entitlements.length>0 && row.entitlements.every(value=>typeof value==='string'&&value.length>0))
+            .map(({product,until})=>({product,until}));
+          return reply({active:plans.length>0,plans});
+        } catch {
+          return reply({error:'billing_unavailable'},503);
+        }
+      }
+
       // Canonical billing and fulfillment belong exclusively to JussPay.
       // A Stripe secret, even a live one, must never revive these retired paths.
       if (pathname === '/buy' || pathname === '/webhooks/stripe') {
