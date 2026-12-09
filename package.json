@@ -5,6 +5,9 @@
   "description": "Protect Me — governance gate, edge shield, intent-bound authority, evidence ledger, EXPAND hallways, and authorized active counter-pressure for founder-run software portfolios.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
+  "bin": {
+    "protect-me": "cli.mjs"
+  },
   "exports": {
     "./shield": "./shield/shield.mjs",
     "./artifact-boundary": "./artifact/artifact-boundary.mjs",
@@ -23,7 +26,9 @@
     "e2e": "playwright test",
     "gate": "python3 gate/worlds_gate.py",
     "gate:example": "python3 gate/worlds_gate.py examples/worlds.example.json",
-    "package": "npm pack"
+    "package": "npm pack",
+    "check": "node cli.mjs check",
+    "install:smoke": "node scripts/install-smoke.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -35,6 +40,8 @@
   "files": [
     "README.md",
     "LICENSE",
+    "cli.mjs",
+    "scripts/install-smoke.mjs",
     "gate/worlds_gate.py",
     "gate/test_worlds_gate.py",
     "shield/shield.mjs",
