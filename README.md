@@ -14,6 +14,28 @@ Extracted from the tooling Juss & Co built to run its own multi-repo, multi-agen
 
 ---
 
+## Install
+
+Requires Node.js >= 20 (the Gate also uses Python 3.9+, stdlib only).
+Zero runtime dependencies.
+
+```sh
+git clone https://github.com/jussray/juss-protect-me-2.git
+cd juss-protect-me-2
+npm install
+npm link            # puts the `protect-me` CLI on your PATH
+protect-me --help
+protect-me check         # install self-check: Shield classifier over
+                         # clean traffic vs probe traffic
+npm run install:smoke    # clean-room proof: pack, install into a
+                         # scratch consumer dir, run the installed CLI
+npm test                 # full unit suite
+```
+
+A tarball built with `npm pack` carries the same CLI: unpack it anywhere,
+`npm install`, and the `protect-me` bin is available via `npm link` or
+`npx protect-me` inside the package directory.
+
 ## 5-minute start
 
 ```bash
