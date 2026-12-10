@@ -1,0 +1,110 @@
+name: deploy-web
+# Manual, exact-main release only. No enrollment, billing, or secret mutations.
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Reviewed, tested full main commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      SERVICE: juss-protect-me-2
+      PUBLIC_HOST: protect2.jussco.company
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Require reviewed exact main
+        env:
+          REVIEWED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$REVIEWED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$REVIEWED_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$REVIEWED_SHA"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Verify local browser paths
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm run e2e
+          npx --no-install playwright test --config playwright.production.config.mjs
+      - name: Require existing production target and preserve existing access
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account, SERVICE: service, PUBLIC_HOST: host } = process.env;
+          assert.ok(token, 'Missing CLOUDFLARE_API_TOKEN');
+          assert.match(account || '', /^[a-f0-9]{32}$/);
+          async function api(path) {
+            const res = await fetch('https://api.cloudflare.com/client/v4'+path, {headers:{authorization:'Bearer '+token}});
+            assert.ok(res.ok, 'Provider target read failed: '+res.status);
+            const body=await res.json();assert.equal(body.success,true);return body.result;
+          }
+          const root='/accounts/'+account+'/workers';
+          const domains=await api(root+'/domains?hostname='+encodeURIComponent(host));
+          assert.equal(domains.length,1);
+          assert.equal(domains[0].hostname,host);
+          assert.equal(domains[0].service,service);
+          assert.equal(domains[0].environment,'production');
+          const d=await api(root+'/scripts/'+service+'/deployments');
+          assert.ok(d.deployments?.[0]?.versions?.length,'No previous deployment to preserve');
+          console.log('Existing production binding verified; no configuration values printed.');
+          JS
+      - name: Build without publishing
+        run: npx --no-install wrangler deploy --config wrangler.jsonc --dry-run --outdir /tmp/protect-build
+      - name: Publish exact main with version provenance
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          npx --no-install wrangler deploy --config wrangler.jsonc --keep-vars --strict --tag "$GITHUB_SHA" --message "GitHub main $GITHUB_SHA"
+      - name: Verify serving version and public HTTPS status
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account, SERVICE: service, PUBLIC_HOST: host, GITHUB_SHA: sha }=process.env;
+          const root='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/'+service;
+          async function api(path) {
+            const response=await fetch(root+path,{headers:{authorization:'Bearer '+token}});
+            assert.ok(response.ok,'Provider readback failed: '+response.status);
+            const body=await response.json();assert.equal(body.success,true);return body.result;
+          }
+          const deployments=await api('/deployments');
+          const versions=deployments.deployments?.[0]?.versions;
+          assert.equal(versions?.length,1);assert.equal(versions[0].percentage,100);
+          const version=await api('/versions/'+versions[0].version_id);
+          assert.equal(version.annotations?.['workers/tag'],sha,'Serving version does not match source commit');
+          const response=await fetch('https://'+host+'/api/status',{redirect:'error',headers:{'cache-control':'no-cache'}});
+          assert.equal(response.status,200);
+          assert.ok(Number(response.headers.get('strict-transport-security')?.match(/max-age=(\d+)/i)?.[1])>=31536000,'HSTS not enforced');
+          const status=await response.json();
+          assert.equal(status.service,service);assert.equal(status.state,'serving');
+          assert.equal(status.otherSystemsProtected,false);
+          console.log('Serving commit '+sha+' and public status verified; no paid activation proven.');
+          JS
