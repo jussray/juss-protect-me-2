@@ -1,7 +1,7 @@
 name: Protect Me CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/customer-install-docs-boundary-20261210']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -21,6 +21,9 @@ jobs:
       - run: npm ci
       - name: Gate + Shield unit tests
         run: npm test
+      - name: Verify public README customer access boundary
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; const s=fs.readFileSync('README.md','utf8'); assert.match(s,/Customer installation/); assert.doesNotMatch(s,/git clone|npm link|npm install|npm pack|npx /i);"
       - name: Gate runs on the example map
         run: python3 gate/worlds_gate.py examples/worlds.example.json examples/patches.example.json > /dev/null
       - name: Package contains only the allowlist (no dev state, git data, env files, internal profiles)
