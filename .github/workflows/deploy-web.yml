@@ -9,6 +9,7 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: deploy-web
   cancel-in-progress: false
@@ -39,6 +40,10 @@ jobs:
           test "$REVIEWED_SHA" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "$REVIEWED_SHA"
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$REVIEWED_SHA"
+      - name: Require successful exact-main hosted CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-ci-gate.mjs
       - run: npm ci --ignore-scripts
       - run: npm test
       - name: Verify local browser paths
