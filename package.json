@@ -17,7 +17,7 @@
     "./counter-pressure": "./authority/counter-pressure.mjs"
   },
   "scripts": {
-    "test": "node --test test/public-welcome.test.mjs shield/shield.test.mjs artifact/artifact-boundary.test.mjs evidence/evidence-ledger.test.mjs hallway/protocol.test.mjs authority/intent.test.mjs authority/counter-pressure.test.mjs muse-provider.test.mjs platform/jusspay-contract.test.mjs platform/gateway.test.mjs platform/gateway-launch-gates.test.mjs && python3 gate/test_worlds_gate.py && python3 contract/scripts/test_preflight.py && python3 gate/test_ip_review.py",
+    "test": "node --test test/public-welcome.test.mjs shield/shield.test.mjs artifact/artifact-boundary.test.mjs evidence/evidence-ledger.test.mjs hallway/protocol.test.mjs authority/intent.test.mjs authority/counter-pressure.test.mjs muse-provider.test.mjs platform/jusspay-contract.test.mjs platform/gateway.test.mjs platform/gateway-launch-gates.test.mjs platform/medusa-review.test.mjs platform/medusa-route.test.mjs && python3 gate/test_worlds_gate.py && python3 contract/scripts/test_preflight.py && bash scripts/run-python-tests.sh && python3 gate/test_ip_review.py",
     "test:artifact": "node --test artifact/artifact-boundary.test.mjs",
     "test:evidence": "node --test evidence/evidence-ledger.test.mjs",
     "test:hallway": "node --test hallway/protocol.test.mjs",
@@ -28,7 +28,8 @@
     "gate:example": "python3 gate/worlds_gate.py examples/worlds.example.json",
     "package": "npm pack",
     "check": "node cli.mjs check",
-    "install:smoke": "node scripts/install-smoke.mjs"
+    "install:smoke": "node scripts/install-smoke.mjs",
+    "test:medusa": "node --test platform/medusa-review.test.mjs platform/medusa-route.test.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -72,6 +73,7 @@
     "shield/example/public/index.html",
     "gate/ip_review.py",
     "gate/test_ip_review.py",
-    "docs/ip-defense.md"
+    "docs/ip-defense.md",
+    "contract/medusa/"
   ]
 }
