@@ -2,7 +2,7 @@
 
 ## Current source evidence — 2026-12-20
 
-**Current main:** `468409facff0f96564a6e2d7b7edb219ff4e9ca9`. Exact-main Protect Me CI and Repo Reality Evidence passed.
+**Application-code commit audited:** `468409facff0f96564a6e2d7b7edb219ff4e9ca9`. This README status addition is documentation-only. Exact-main Protect Me CI and Repo Reality Evidence passed.
 
 This repository is a distributable founder/small-team governance and security toolkit: Gate, Shield and Contract. Passing package/source checks does not prove a Cloudflare Shield Worker is deployed, a portfolio map is current, or an external customer environment is protected. No production runtime or paid customer distribution is claimed here.
 
