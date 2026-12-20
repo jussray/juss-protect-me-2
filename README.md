@@ -1,5 +1,12 @@
 # Protect Me
 
+## Current source evidence — 2026-12-20
+
+**Current main:** `468409facff0f96564a6e2d7b7edb219ff4e9ca9`. Exact-main Protect Me CI and Repo Reality Evidence passed.
+
+This repository is a distributable founder/small-team governance and security toolkit: Gate, Shield and Contract. Passing package/source checks does not prove a Cloudflare Shield Worker is deployed, a portfolio map is current, or an external customer environment is protected. No production runtime or paid customer distribution is claimed here.
+
+
 **Keep AI agents, merges, and attackers inside the lines you set.**
 
 Protect Me is a three-part kit for founders and small teams who run several repos and let AI agents (Claude, ChatGPT, Codex, Copilot) write code in them:
