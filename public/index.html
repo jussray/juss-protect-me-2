@@ -181,16 +181,115 @@ body.violet .preview-step{background:linear-gradient(145deg,rgba(157,93,242,.11)
  .hero .buttons .btn.primary::after,.preview-step{transition:none!important;transform:none!important}
 }
 </style><script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","@id":"https://protect2.jussco.company/#webpage","url":"https://protect2.jussco.company/","name":"Juss Protect Me 2","description":"Juss Protect Me 2 is an AI-agent security gateway for connected tools and authorized actions. Its public site does not protect unrelated agents automatically. Paid enrollment is not open.","inLanguage":"en","about":{"@type":"Thing","name":"AI agent gateway security"},"isPartOf":{"@type":"WebSite","name":"Juss & Co. Protect","url":"https://protect2.jussco.company/"}},{"@context":"https://schema.org","@type":"FAQPage","@id":"https://protect2.jussco.company/#questions","mainEntity":[{"@type":"Question","name":"What is Juss Protect Me 2?","acceptedAnswer":{"@type":"Answer","text":"Juss Protect Me 2 is an AI-agent security gateway intended to evaluate requests and apply security controls for agents that are explicitly connected to it."}},{"@type":"Question","name":"Does the gateway automatically protect every AI agent or website?","acceptedAnswer":{"@type":"Answer","text":"No. The site protects only its own deployed services. Other agents and tools require a verified connection and authorization before gateway controls can apply."}},{"@type":"Question","name":"Can I subscribe to Model Two today?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Paid enrollment remains closed while JussPay billing, account ownership, and the connected-agent activation path are verified."}}]}]</script>
+<style data-protect-glass-kit="c7b5fe62b4519408">
+/* Juss Protect Glass Kit · visual only. These are not security indicators. */
+body[data-protect-glass="one"] {
+  --pg-floor:#0e0a08; --pg-stage:#2b140c; --pg-glow:#bf71294f;
+  --pg-solid:#1b110d; --pg-glass:rgba(34,20,14,.78);
+  --pg-soft:rgba(53,30,18,.67); --pg-edge:#e9bb7270; --pg-focus:#ffdc94;
+  --pg-accent:#ffd491; --pg-quiet:#f0ddc9;
+}
+body[data-protect-glass="two"] {
+  --pg-floor:#050712; --pg-stage:#101b3d; --pg-glow:#4966c94f;
+  --pg-solid:#0c1329; --pg-glass:rgba(11,18,39,.80);
+  --pg-soft:rgba(19,29,54,.75); --pg-edge:#e7c78673; --pg-focus:#a9d2ff;
+  --pg-accent:#ffe0a5; --pg-quiet:#e2e8ff;
+  --metal:#edc475; --metal2:#ffe7b2; --text:#fbf7ff; --muted:#dce3fa; --ring:#5577d34f; --line:#c4a56a60;
+}
+body[data-protect-glass] {
+  background:radial-gradient(ellipse at 72% 7%,var(--pg-glow),transparent 59%),var(--pg-floor);
+}
+body[data-protect-glass] :is(.site-top,.site-header,.card,.feature-card,.hero-availability,.panel,.support-card,main.card,.btn.secondary) {
+  background-color:var(--pg-solid); border-color:var(--pg-edge);
+  box-shadow:inset 0 1px #fff2,0 10px 29px #0005;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  body[data-protect-glass] :is(.site-top,.site-header,.card,.feature-card,.hero-availability,.panel,.support-card,main.card,.btn.secondary) {
+    background:linear-gradient(145deg,var(--pg-soft),var(--pg-glass));
+    -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%);
+  }
+}
+body[data-protect-glass] .hero {
+  background:radial-gradient(ellipse at 78% 24%,var(--pg-glow),transparent 61%),
+    linear-gradient(130deg,var(--pg-floor),var(--pg-stage) 67%,var(--pg-floor));
+}
+body[data-protect-glass] .hero-portrait .portrait-picture { filter:none; }
+body[data-protect-glass="two"] .crest-art svg { filter:grayscale(1) sepia(1) saturate(2.25) brightness(1.06); }
+body[data-protect-glass] :is(a,button,input,select,textarea,summary):focus-visible {
+  outline:3px solid var(--pg-focus); outline-offset:4px;
+}
+html:has(body[data-protect-glass]) {scrollbar-color:#a58d66 #100d18;scroll-padding-block-start:7rem}
+@media(min-width:760px){
+  body[data-protect-glass] > :is(.site-top,.site-header) {position:sticky;top:0;z-index:40}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:has(body[data-protect-glass]){scroll-behavior:smooth}
+}
+@media(prefers-reduced-motion:reduce){
+  html:has(body[data-protect-glass]){scroll-behavior:auto}
+  body[data-protect-glass] :is(.rise,.hero-portrait,.feature-card,.site-top) {animation:none;transition:none}
+}
+@media(prefers-reduced-transparency:reduce){
+  body[data-protect-glass] :is(.site-top,.site-header,.card,.feature-card,.hero-availability,.panel,.support-card,main.card,.btn.secondary) {
+    background:var(--pg-solid);backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+}
+@media(forced-colors:active){
+  body[data-protect-glass] :is(.site-top,.site-header,.card,.feature-card,.hero-availability,.panel,.support-card,main.card,.btn.secondary) {
+    background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  body[data-protect-glass] :is(a,button,input,select,textarea,summary):focus-visible {outline-color:Highlight}
+}
+</style>
+<style>
+[data-protect-glass] .pg-scene,.pg-welcome {isolation:isolate;position:relative;overflow:hidden}
+.pg-scene .pg-ref-portrait,.pg-welcome .pg-ref-portrait{
+ position:absolute;inset:0 0 0 auto;width:min(77%,970px);height:100%;z-index:-1;pointer-events:none;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(180deg,#000 75%,transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(180deg,#000 75%,transparent);
+ -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+.pg-ref-portrait svg{width:100%;height:100%;display:block}
+[data-protect-glass] .pg-scene .hero-inner {
+ display:block;min-height:clamp(460px,44vw,665px);
+ padding-block:clamp(80px,10vw,155px) clamp(70px,8vw,115px);
+}
+[data-protect-glass] .pg-scene .hero-copy {max-width:590px;position:relative;z-index:2;text-shadow:0 2px 12px #060410}
+[data-protect-glass] .pg-scene .hero-portrait {display:none}
+[data-protect-glass] .pg-scene .hero-copy h1,.pg-welcome h1 {text-wrap:balance}
+.pg-welcome{min-height:calc(100svh - 64px);display:grid;align-items:end;padding:clamp(22px,6vw,92px);background:linear-gradient(120deg,var(--pg-floor),var(--pg-stage))}
+.pg-welcome .pg-ref-portrait{width:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%),linear-gradient(180deg,#000 63%,transparent 98%);mask-image:linear-gradient(90deg,transparent,#000 30%),linear-gradient(180deg,#000 63%,transparent 98%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.pg-welcome .pg-welcome-card{max-width:560px;position:relative;padding:clamp(20px,4vw,42px);border:1px solid var(--pg-edge);border-radius:23px}
+.pg-welcome .pg-welcome-card h1{margin:.5rem 0;font:500 clamp(38px,7vw,82px)/.98 Georgia,serif;color:white}
+.pg-welcome p{font-size:clamp(15px,2vw,18px);color:var(--pg-quiet);line-height:1.52}
+.pg-welcome-brand{display:flex;align-items:center;gap:14px;color:var(--pg-accent);font:700 12px/1.4 system-ui;letter-spacing:.18em;text-transform:uppercase}
+.pg-welcome-brand svg{width:51px;height:68px;flex:none}
+.pg-welcome-action{display:inline-flex;align-items:center;min-height:47px;padding:0 1.2rem;margin:.8rem .5rem .35rem 0;text-decoration:none;color:#1c1321;background:linear-gradient(120deg,#fff1c4,#ddb365);border:1px solid #f7d392;border-radius:999px;font-weight:750}
+.pg-welcome-more{display:inline-flex;align-items:center;min-height:44px;color:var(--pg-accent);text-underline-offset:4px}
+.pg-welcome-header{box-sizing:border-box;min-height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,6vw,90px);border-bottom:1px solid var(--pg-edge);color:var(--pg-accent)}
+.pg-welcome-header a{color:inherit;text-decoration:none;font:500 clamp(20px,4vw,31px) Georgia,serif}
+@media(max-width:730px){
+ [data-protect-glass] .pg-scene .hero-inner{min-height:0;padding-top:clamp(235px,67vw,460px);padding-bottom:36px}
+ .pg-scene .pg-ref-portrait,.pg-welcome .pg-ref-portrait{width:100%;height:clamp(360px,109vw,680px);-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+ .pg-welcome{display:block;padding-top:clamp(245px,75vw,490px);padding-bottom:26px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pg-welcome .pg-ref-portrait svg{animation:pg-welcome-drift 9s ease-in-out infinite alternate}
+ @keyframes pg-welcome-drift{from{transform:scale(1)}to{transform:scale(1.035)}}
+}
+@media(forced-colors:active){.pg-ref-portrait{opacity:.25}.pg-welcome p,.pg-welcome-brand,.pg-welcome-more,.pg-welcome-header,.pg-welcome .pg-welcome-card h1{color:CanvasText}.pg-welcome-action{background:Canvas;color:LinkText}}
+</style>
 </head>
-<body class="violet">
+<body data-protect-glass="two" class="violet">
 <header class="site-top" id="home"><div class="top-inner">
 <a class="brand" href="#home">JUSS <b>&amp;</b> CO.</a>
-<nav aria-label="Primary navigation"><a href="#home">Home</a><a href="/products.html">Products</a><a href="#purpose">Our Purpose</a><a href="/support.html">Support</a></nav>
+<nav aria-label="Primary navigation"><a href="#home">Home</a><a href="/welcome.html">Welcome</a><a href="/products.html">Products</a><a href="#purpose">Our Purpose</a><a href="/support.html">Support</a></nav>
 <a href="/checkout" class="header-cta">Enrollment Status</a>
 <div class="top-tagline" aria-hidden="true">Real People<br>Real Intelligence<br>A Safer Tomorrow</div>
 </div></header>
 <main>
-<section class="hero" aria-labelledby="hero-title"><p class="eyebrow hero-pill">AI Agents · Tools · Smarter Boundaries</p><div class="hero-inner">
+<section class="hero pg-scene" aria-labelledby="hero-title"><div class="pg-ref-portrait" aria-hidden="true"><svg viewBox="948 0 393 310" preserveAspectRatio="xMidYMid slice"><image href="/protect-welcome-reference.jpg" width="1536" height="1024"/></svg></div><p class="eyebrow hero-pill">AI Agents · Tool Calls · Edge Protection</p><div class="hero-inner">
 <div class="hero-copy"><div class="product-mark"><div class="crest crest-art" aria-hidden="true"><svg viewBox="798 70 78 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="/visual.webp" x="0" y="0" width="1536" height="1024"/></svg></div><div><div class="product-name">Juss Protect Me 2</div><div class="model-id">MODEL TWO</div></div></div>
 <h1 id="hero-title">AI Agent Security <span>for What Comes Next</span></h1><p class="hero-lead">See how connected AI agents could use clearly defined permissions, trusted tools, and evidence-led decisions. Integration and paid access open only after verification.</p>
 <div class="hero-availability" role="status"><span class="availability-light" aria-hidden="true"></span><strong>GATEWAY PREVIEW</strong><span>Connected-agent setup is not yet open</span></div>
