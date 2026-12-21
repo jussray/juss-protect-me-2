@@ -13,7 +13,7 @@ test('Model Two is its own violet site, with only AI protection benefits', async
   await expect(page.getByRole('heading', { name: 'Content Safety' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Action Insights' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Real Protection for Real People/ })).toHaveCount(0);
-  await expect(page.locator('svg.portrait-picture')).toBeVisible();
+  await expect(page.locator('.hero .pg-ref-portrait svg')).toBeVisible();
   await expect(page.locator('svg.feature-picture')).toHaveCount(4);
   // The current public CTA goes to the site's checkout entry point, not a page anchor.
   await expect(page.locator('#early-access')).toBeVisible();
@@ -30,7 +30,7 @@ test('Model Two narrow and standard phones preserve identity and a gated checkou
     const home = await page.goto('/');
     expect(home?.status()).toBe(200);
     await expect(page).toHaveTitle('Juss Protect Me 2 | Juss & Co.');
-    await expect(page.locator('.hero-portrait')).toBeVisible();
+    await expect(page.locator('.hero .pg-ref-portrait svg')).toBeVisible();
     await expect(page.getByRole('heading', { name: /AI Agent Security.*for What Comes Next/ })).toBeVisible();
     await expect(page.locator('.feature-card')).toHaveCount(4);
     await expect(page.getByRole('heading', { name: 'Device Safety' })).toHaveCount(0);
@@ -188,4 +188,25 @@ test('dedicated Juss Protect Me 2 guide has clear navigation, SEO facts and resp
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain('Sitemap: https://protect2.jussco.company/sitemap.xml');
+});
+
+test('the welcome scenery loads and enters the existing product on phone and desktop', async ({ page, request }) => {
+  const art = await request.get('/protect-welcome-reference.jpg');
+  expect(art.status()).toBe(200);
+  expect(art.headers()['content-type']).toContain('image/jpeg');
+  for (const [width, height] of [[390, 844], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+    await nav.getByRole('link', { name: 'Welcome', exact: true }).click();
+    await expect(page).toHaveURL((url) => ['/welcome', '/welcome.html'].includes(url.pathname));
+    await expect(page.locator('main .pg-ref-portrait svg')).toBeVisible();
+    await expect(page.locator('main .pg-ref-portrait image')).toHaveAttribute('href', '/protect-welcome-reference.jpg');
+    await page.getByRole('link', { name: 'Enter Model Two' }).click();
+    await expect(page).toHaveURL((url) => url.pathname === '/');
+    await expect(page.locator('.hero .pg-ref-portrait svg')).toBeVisible();
+    await page.getByRole('link', { name: /Explore Agent Controls/ }).click();
+    await expect(page).toHaveURL((url) => url.pathname === '/products' && url.hash === '#agent-control');
+    await expect(page.getByRole('heading', { name: 'AI Agent Control' })).toBeVisible();
+  }
 });

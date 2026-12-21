@@ -66,8 +66,69 @@ p,li{color:#ddd3ee}.card{background:var(--panel);border:1px solid var(--line);bo
 /* Narrow screens: keep the long brand line and footer links inside the viewport. */
 @media(max-width:480px){.brand{letter-spacing:.1em;overflow-wrap:anywhere}.card{padding:22px 18px;min-width:0;overflow-wrap:anywhere}.foot{display:flex;flex-wrap:wrap;gap:8px 12px}.foot a{margin-right:0}}
 </style>
+<style data-protect-glass-kit="c7b5fe62b4519408">
+/* Juss Protect Glass Kit · visual only. These are not security indicators. */
+body[data-protect-glass="one"] {
+  --pg-floor:#0e0a08; --pg-stage:#2b140c; --pg-glow:#bf71294f;
+  --pg-solid:#1b110d; --pg-glass:rgba(34,20,14,.78);
+  --pg-soft:rgba(53,30,18,.67); --pg-edge:#e9bb7270; --pg-focus:#ffdc94;
+  --pg-accent:#ffd491; --pg-quiet:#f0ddc9;
+}
+body[data-protect-glass="two"] {
+  --pg-floor:#050712; --pg-stage:#101b3d; --pg-glow:#4966c94f;
+  --pg-solid:#0c1329; --pg-glass:rgba(11,18,39,.80);
+  --pg-soft:rgba(19,29,54,.75); --pg-edge:#e7c78673; --pg-focus:#a9d2ff;
+  --pg-accent:#ffe0a5; --pg-quiet:#e2e8ff;
+  --metal:#edc475; --metal2:#ffe7b2; --text:#fbf7ff; --muted:#dce3fa; --ring:#5577d34f; --line:#c4a56a60;
+}
+body[data-protect-glass] {
+  background:radial-gradient(ellipse at 72% 7%,var(--pg-glow),transparent 59%),var(--pg-floor);
+}
+body[data-protect-glass] :is(.site-top,.site-header,.card,.feature-card,.hero-availability,.panel,.support-card,main.card,.btn.secondary) {
+  background-color:var(--pg-solid); border-color:var(--pg-edge);
+  box-shadow:inset 0 1px #fff2,0 10px 29px #0005;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  body[data-protect-glass] :is(.site-top,.site-header,.card,.feature-card,.hero-availability,.panel,.support-card,main.card,.btn.secondary) {
+    background:linear-gradient(145deg,var(--pg-soft),var(--pg-glass));
+    -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%);
+  }
+}
+body[data-protect-glass] .hero {
+  background:radial-gradient(ellipse at 78% 24%,var(--pg-glow),transparent 61%),
+    linear-gradient(130deg,var(--pg-floor),var(--pg-stage) 67%,var(--pg-floor));
+}
+body[data-protect-glass] .hero-portrait .portrait-picture { filter:none; }
+body[data-protect-glass="two"] .crest-art svg { filter:grayscale(1) sepia(1) saturate(2.25) brightness(1.06); }
+body[data-protect-glass] :is(a,button,input,select,textarea,summary):focus-visible {
+  outline:3px solid var(--pg-focus); outline-offset:4px;
+}
+html:has(body[data-protect-glass]) {scrollbar-color:#a58d66 #100d18;scroll-padding-block-start:7rem}
+@media(min-width:760px){
+  body[data-protect-glass] > :is(.site-top,.site-header) {position:sticky;top:0;z-index:40}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:has(body[data-protect-glass]){scroll-behavior:smooth}
+}
+@media(prefers-reduced-motion:reduce){
+  html:has(body[data-protect-glass]){scroll-behavior:auto}
+  body[data-protect-glass] :is(.rise,.hero-portrait,.feature-card,.site-top) {animation:none;transition:none}
+}
+@media(prefers-reduced-transparency:reduce){
+  body[data-protect-glass] :is(.site-top,.site-header,.card,.feature-card,.hero-availability,.panel,.support-card,main.card,.btn.secondary) {
+    background:var(--pg-solid);backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+}
+@media(forced-colors:active){
+  body[data-protect-glass] :is(.site-top,.site-header,.card,.feature-card,.hero-availability,.panel,.support-card,main.card,.btn.secondary) {
+    background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  body[data-protect-glass] :is(a,button,input,select,textarea,summary):focus-visible {outline-color:Highlight}
+}
+</style>
 </head>
-<body>
+<body data-protect-glass="two">
 <div class="wrap">
 <div class="brand rise"><b>JUSS &amp; CO.</b> · Juss Protect Me 2</div>
 <main class="card rise" id="main">
