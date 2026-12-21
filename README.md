@@ -215,7 +215,12 @@ A tarball built with `npm pack`: no git history, no secrets, no internal profile
 
 ## Commercial availability
 
-Pricing, seat limits, checkout and customer fulfillment are not approved or verified here. JussPay is the designated billing authority; a live entitlement boundary must be verified before paid distribution.
+| Customer tier | USD amount | Current source status |
+|---|---:|---|
+| Everyday | $19.00 | Published test-mode fixture only |
+| Business | $29.00 | Founder-priced, unpublished; activation fails closed |
+
+These amounts match the JussPay subscription contract and the local Protect adapter. They are not evidence of a live price, successful checkout or fulfillment. The two tiers differ in customer-type pricing only, not features. JussPay remains the billing authority; paid distribution requires verified entitlement and live activation approval.
 
 ---
 
