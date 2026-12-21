@@ -1,4 +1,21 @@
-# Protect Me
+# Juss Protect Me — Model Two | Cloud, AI & Software Supply Chain Security
+
+**Defensive cybersecurity for AI-enabled software portfolios, cloud applications and CI/CD.**
+
+Model Two helps founders and engineering teams manage software supply-chain risk, enforce explicit release governance and add application-layer edge protection. It is distinct from Model One's human and device defense.
+
+| Security domain | Repository component |
+|---|---|
+| Release assurance and dependency risk | Gate: declared check evidence, dependency impact and approval policy |
+| Edge application defense | Shield: request classification, rate limiting and privacy-preserving security receipts |
+| AI agent and change governance | Contract: authority separation, reversible changes and evidence gates |
+| Artifact and evidence integrity | Exported artifact-boundary, evidence ledger and intent-bound authority modules |
+
+**Who it serves:** software founders, application security teams, DevSecOps practitioners and AI-agent operators.
+
+**Security boundary:** package and source capabilities do not establish a deployed firewall, managed SOC, customer protection or live billing. Gate is advisory, Shield complements rather than replaces managed WAF controls, and authorization remains separate from evidence.
+
+---
 
 ## Current source evidence — 2026-12-20
 
@@ -196,15 +213,9 @@ A tarball built with `npm pack`: no git history, no secrets, no internal profile
 
 ---
 
-## Plans
+## Commercial availability
 
-| Plan | For | Includes | Price |
-|---|---|---|---|
-| Solo | one founder, unlimited own repos | Gate + Shield + Contract, updates for 12 months | [PRICE] |
-| Team | up to [N] seats | Solo + onboarding call to map your `worlds.json` | [PRICE] |
-| Done-for-you | portfolio setup | we map your repos, install Shield, wire CI | [PRICE] |
-
-Buy / contact: [CONTACT EMAIL OR CHECKOUT LINK]
+Pricing, seat limits, checkout and customer fulfillment are not approved or verified here. JussPay is the designated billing authority; a live entitlement boundary must be verified before paid distribution.
 
 ---
 
