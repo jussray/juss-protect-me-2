@@ -3,7 +3,7 @@
 // All context inputs are derived server-side, never from a client body.
 // A decision receipt here is non-authorizing until an adapter persists a
 // signed authorization receipt before execution (see authorize()).
-export const VERSION = "11.0.0";
+export const VERSION = "7.1.0"; // candidate
 const REQUIRED_BOOLS = ["publicRoute","authenticated","entitled","requiresPayment","policyChange","approvalVerified","evidenceVerified","secretExposed"];
 const REQUIRED_STRS = ["tenantId","resourceTenantId","resourceId","action"];
 function decide(allowed, reason) {
@@ -15,10 +15,10 @@ export function evaluate(input) {
   for (const k of REQUIRED_BOOLS) if (typeof input[k] !== "boolean") return decide(false, "INVALID_CONTEXT");
   for (const k of REQUIRED_STRS) if (typeof input[k] !== "string" || !input[k].trim()) return decide(false, "INVALID_CONTEXT");
   if (input.tenantId !== input.resourceTenantId) return decide(false, "TENANT_MISMATCH");
-  if (!input.evidenceVerified) return decide(false, "INSUFFICIENT_EVIDENCE");
+  if ((!input.publicRoute || input.policyChange) && !input.authenticated) return decide(false, "AUTH_REQUIRED");
   if (input.policyChange && (!input.authenticated || !input.approvalVerified)) return decide(false, "APPROVAL_REQUIRED");
   if (input.requiresPayment && (!input.authenticated || !input.entitled)) return decide(false, "ENTITLEMENT_REQUIRED");
-  if (!input.publicRoute && !input.authenticated) return decide(false, "AUTH_REQUIRED");
+  if (!input.evidenceVerified) return decide(false, "INSUFFICIENT_EVIDENCE");
   return decide(true, "AUTHORIZED");
 }
 export function normalizeTool(input, allowlist) {
@@ -38,11 +38,14 @@ export function containsSecret(value) {
 // persisted BEFORE the caller executes. Any throw = block; never
 // allow-with-lost-receipt. Deps are injected by the owning system.
 export async function authorize(ctx, system, deps) {
-  const base = evaluate(ctx);
-  if (ctx && ctx.policyChange) {
+  const pre = evaluate(ctx);
+  if (!pre.allowed && pre.reason !== "APPROVAL_REQUIRED") return { decision: pre };
+  const base = evaluate({ ...ctx, approvalVerified: true });
+  if (!base.allowed) return { decision: base };
+  if (ctx.policyChange) {
     const approval = await deps.verifyApproval(ctx);
     if (!approval || approval.tenantId !== ctx.tenantId || approval.action !== ctx.action ||
-        approval.resourceId !== ctx.resourceId || Date.parse(approval.expiresAt) <= Date.now()) {
+        approval.resourceId !== ctx.resourceId || !Number.isFinite(Date.parse(approval.expiresAt)) || Date.parse(approval.expiresAt) <= Date.now() || typeof approval.nonce !== "string" || !approval.nonce.trim()) {
       return { decision: { ...base, allowed: false, reason: "APPROVAL_REQUIRED" } };
     }
     if (!(await deps.consumeNonce(approval.nonce))) {
