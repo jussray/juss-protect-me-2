@@ -7,6 +7,7 @@
 // Honest scope: the content screen is pattern-based (credential/exfiltration
 // shapes). It is a real boundary, not a promise to catch everything.
 import { accountToken, readAccountToken } from './payments.mjs';
+import { normalizeTool, containsSecret } from './security/future-you-me.mjs';
 
 const enc = new TextEncoder();
 function hex(bytes) { return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
@@ -79,16 +80,17 @@ export async function evaluateCheck(store, user, body, env) {
   if (user.entitlement !== 'active') reasons.push(`membership_${user.entitlement}`);
   const rate = await memberRateReason(env, user.id);
   if (rate) reasons.push(rate);
-  const tool = typeof body?.tool === 'string' ? body.tool : '';
-  // Fail closed: every action must name its tool. A missing, empty or
-  // non-string tool would otherwise skip every boundary check below.
-  if (!tool.trim()) reasons.push('missing_tool');
-  else if (tool.length > TOOL_NAME_MAX || !TOOL_NAME_RE.test(tool)) reasons.push('invalid_tool');
   const policy = user.policy || {};
+  // FutureYouMe V11 boundary: normalizeTool owns missing/unknown tool
+  // decisions; only the normalized tool travels downstream, never body.tool.
+  const allowlist = Array.isArray(policy.tools) && policy.tools.length ? new Set(policy.tools) : null;
+  const normalized = normalizeTool(body?.tool, allowlist ?? new Set());
+  const tool = normalized.allowed ? normalized.tool : (typeof body?.tool === 'string' ? body.tool.trim() : '');
+  if (!normalized.allowed && normalized.reason === 'missing_tool') reasons.push('missing_tool');
+  else if (tool.length > TOOL_NAME_MAX || (tool && !TOOL_NAME_RE.test(tool))) reasons.push('invalid_tool');
   // A missing or empty allowlist is not an invitation to run arbitrary tools.
-  // Every member must have an explicit, non-empty set of permitted capabilities.
-  if (!Array.isArray(policy.tools) || policy.tools.length === 0) reasons.push('tool_allowlist_missing');
-  else if (tool && !policy.tools.includes(tool)) reasons.push('tool_not_allowed');
+  if (!allowlist) reasons.push('tool_allowlist_missing');
+  else if (!normalized.allowed && normalized.reason === 'unknown_tool' && tool && TOOL_NAME_RE.test(tool)) reasons.push('tool_not_allowed');
   // Deny lists match a canonical form (NFKC, trimmed, lower-case) so case,
   // padding or full-width variants cannot slip past them. The allowlist above
   // stays exact, which is the stricter direction.
@@ -98,7 +100,7 @@ export async function evaluateCheck(store, user, body, env) {
   if (Array.isArray(policy.deniedTools) && policy.deniedTools.some((d) => canon(d) === toolKey)) reasons.push('tool_denied_by_member');
   const content = typeof body?.content === 'string' ? body.content : '';
   if (content.length > 65536) reasons.push('payload_too_large');
-  if (CREDENTIAL_PATTERNS.some((re) => re.test(content))) reasons.push('credential_content_blocked');
+  if (CREDENTIAL_PATTERNS.some((re) => re.test(content)) || containsSecret(content)) reasons.push('credential_content_blocked');
   const loggableTool = tool && tool.length <= TOOL_NAME_MAX && TOOL_NAME_RE.test(tool) ? tool : null;
   return { decision: reasons.length ? 'block' : 'allow', reasons, tool: loggableTool };
 }
