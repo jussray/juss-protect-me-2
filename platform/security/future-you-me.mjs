@@ -1,13 +1,12 @@
-// FutureYouMe V11 — shared fail-closed security contract (Juss & Co).
-// Every engine calls this; no engine re-implements security decisions.
-// All context inputs are derived server-side, never from a client body.
-// A decision receipt here is non-authorizing until an adapter persists a
-// signed authorization receipt before execution (see authorize()).
+// FutureYouMe 7.1.0 legacy Boolean compatibility (source-only).
+// Context is derived by the owning server adapter, never a client body.
+// This evaluator reports eligibility only. It is not the typed V7 authority
+// adapter, a signature verifier or a durable receipt store.
 export const VERSION = "7.1.0"; // candidate
 const REQUIRED_BOOLS = ["publicRoute","authenticated","entitled","requiresPayment","policyChange","approvalVerified","evidenceVerified","secretExposed"];
 const REQUIRED_STRS = ["tenantId","resourceTenantId","resourceId","action"];
 function decide(allowed, reason) {
-  return { allowed, reason, receipt: crypto.randomUUID(), version: VERSION, timestamp: new Date().toISOString() };
+  return { allowed, reason, receipt: crypto.randomUUID(), version: VERSION, timestamp: new Date().toISOString(), executionAuthorized: false, durable: false };
 }
 export function evaluate(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return decide(false, "INVALID_CONTEXT");
@@ -34,32 +33,12 @@ export function containsSecret(value) {
   if (value && typeof value === "object") return Object.values(value).some(containsSecret);
   return false;
 }
-// Async layer: scoped approval + atomic one-winner nonce + signed receipt
-// persisted BEFORE the caller executes. Any throw = block; never
-// allow-with-lost-receipt. Deps are injected by the owning system.
-export async function authorize(ctx, system, deps) {
+// Until a typed server-side verifier and atomic receipt store/readback are
+// wired, this compatibility layer must not grant an executable authorization.
+export async function authorize(ctx, _system, _deps) {
   const pre = evaluate(ctx);
   if (!pre.allowed && pre.reason !== "APPROVAL_REQUIRED") return { decision: pre };
   const base = evaluate({ ...ctx, approvalVerified: true });
   if (!base.allowed) return { decision: base };
-  if (ctx.policyChange) {
-    const approval = await deps.verifyApproval(ctx);
-    if (!approval || approval.tenantId !== ctx.tenantId || approval.action !== ctx.action ||
-        approval.resourceId !== ctx.resourceId || !Number.isFinite(Date.parse(approval.expiresAt)) || Date.parse(approval.expiresAt) <= Date.now() || typeof approval.nonce !== "string" || !approval.nonce.trim()) {
-      return { decision: { ...base, allowed: false, reason: "APPROVAL_REQUIRED" } };
-    }
-    if (!(await deps.consumeNonce(approval.nonce))) {
-      return { decision: { ...base, allowed: false, reason: "APPROVAL_REPLAY" } };
-    }
-  }
-  if (!base.allowed) return { decision: base };
-  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(ctx))))]
-    .map((b) => b.toString(16).padStart(2, "0")).join("");
-  const signed = await deps.sign({
-    receiptId: base.receipt, tenantId: ctx.tenantId, system, phase: "authorization",
-    decision: "allow", reason: base.reason, policyVersion: VERSION, evidenceDigest: digest,
-    resourceId: ctx.resourceId, action: ctx.action, issuedAt: base.timestamp,
-  });
-  await deps.writeReceipt(signed);
-  return { decision: base, authorizationReceiptId: signed.receiptId };
+  return { decision: decide(false, "AUTHORIZATION_ADAPTER_NOT_CONFIGURED") };
 }

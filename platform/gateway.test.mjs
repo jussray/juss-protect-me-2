@@ -68,3 +68,17 @@ test('allowlist stays exact: a case variant of an allowed tool is not allowed', 
   assert.equal(r.decision, 'block');
   assert.ok(r.reasons.includes('tool_not_allowed'));
 });
+
+for (const bad of [null, 42, { unknown: "input" }, ["value"]]) {
+  test(`explicit malformed content is blocked: ${JSON.stringify(bad)}`, async () => {
+    const r = await evaluateCheck(null, member(), { tool: "read_file", content: bad });
+    assert.equal(r.decision, "block");
+    assert.ok(r.reasons.includes("invalid_content"));
+  });
+}
+test("omitted or string content retains the existing valid path", async () => {
+  for (const body of [{ tool: "read_file" }, { tool: "read_file", content: "benign input" }]) {
+    const r = await evaluateCheck(null, member(), body);
+    assert.equal(r.decision, "allow");
+  }
+});

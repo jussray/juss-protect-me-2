@@ -20,6 +20,7 @@ test("v11 tenant/evidence/payment/policy/auth gates", () => {
   assert.equal(evaluate({ ...valid, policyChange:true, approvalVerified:true }).allowed, true);
   assert.equal(evaluate({ ...valid, authenticated:false, requiresPayment:false }).reason, "AUTH_REQUIRED");
   const r = evaluate(valid); assert.ok(r.receipt); assert.equal(r.version, "7.1.0");
+  assert.equal(r.executionAuthorized, false); assert.equal(r.durable, false);
 });
 test("v11 normalizeTool + containsSecret", () => {
   const allow = new Set(["read"]);
@@ -30,17 +31,23 @@ test("v11 normalizeTool + containsSecret", () => {
   assert.equal(containsSecret({ a:["ghp_" + "A".repeat(36)] }), true);
   assert.equal(containsSecret({ a:"clean" }), false);
 });
-test("v11 authorize: replay blocked, receipt failure throws", async () => {
+test("authorization without verified atomic adapter fails closed", async () => {
   const ctx = { ...valid, policyChange:true, approvalVerified:true };
   const approval = { tenantId:"t-1", action:ctx.action, resourceId:"r-1", nonce:"n-1",
     expiresAt:new Date(Date.now()+60000).toISOString() };
   const deps = { verifyApproval: async () => approval, consumeNonce: async () => false,
     sign: async (p) => ({ ...p, kid:"k1", alg:"ES256", signature:"s" }), writeReceipt: async () => {} };
-  assert.equal((await authorize(ctx, "test", deps)).decision.reason, "APPROVAL_REPLAY");
-  await assert.rejects(authorize(valid, "test", { ...deps,
-    writeReceipt: async () => { throw new Error("store down"); } }));
-  const ok = await authorize(valid, "test", deps);
-  assert.equal(ok.decision.allowed, true); assert.ok(ok.authorizationReceiptId);
+  let calls = 0;
+  const unverified = Object.fromEntries(Object.entries(deps).map(([key, fn]) => [key, async (...args) => { calls++; return fn(...args); }]));
+  for (const input of [valid, ctx]) {
+    const result = await authorize(input, "test", unverified);
+    assert.equal(result.decision.allowed, false);
+    assert.equal(result.decision.reason, "AUTHORIZATION_ADAPTER_NOT_CONFIGURED");
+    assert.equal(result.decision.executionAuthorized, false);
+    assert.equal(result.decision.durable, false);
+    assert.equal("authorizationReceiptId" in result, false);
+  }
+  assert.equal(calls, 0);
 });
 
 test("ineligible policy changes never consume approval nonce", async () => {
@@ -59,8 +66,8 @@ test("ineligible policy changes never consume approval nonce", async () => {
     assert.equal(calls, 0);
   }
   const ctx = {...valid, policyChange:true};
-  assert.equal((await authorize(ctx,"test",{...deps,verifyApproval:async()=>({...approval,expiresAt:"invalid"})})).decision.reason,"APPROVAL_REQUIRED");
-  assert.equal(calls,0);
-  assert.equal((await authorize(ctx,"test",deps)).decision.allowed,true);
-  assert.equal(calls,1);
+  const r = await authorize(ctx, "test", deps);
+  assert.equal(r.decision.reason, "AUTHORIZATION_ADAPTER_NOT_CONFIGURED");
+  assert.equal(r.decision.allowed, false);
+  assert.equal(calls, 0);
 });
