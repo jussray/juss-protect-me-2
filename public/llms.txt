@@ -1,0 +1,9 @@
+# Juss Protect Me 2
+> Juss Protect Me 2 is an AI-agent security gateway for connected tools and authorized actions. Its public site does not protect unrelated agents automatically. Paid enrollment is not open.
+
+- [Home](https://protect2.jussco.company/)
+- [How it works](https://protect2.jussco.company/how-it-works)
+- [Products](https://protect2.jussco.company/products)
+- [About](https://protect2.jussco.company/about)
+- [Support](https://protect2.jussco.company/support.html)
+- [Contact](https://protect2.jussco.company/contact.html)

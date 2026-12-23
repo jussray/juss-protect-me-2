@@ -29,3 +29,26 @@ test('welcome joins the existing public journey and does not manufacture authent
     assert.match(info, /id="agent-control"/);
   }
 });
+
+test('public discovery lists only canonical marketing routes and preserves model identity', () => {
+  const root = new URL('../public/', import.meta.url);
+  const home = readFileSync(new URL('index.html', root), 'utf8');
+  const origin = /<link rel="canonical" href="(https:\/\/protect2?\.jussco\.company)\/">/.exec(home)?.[1];
+  assert.ok(origin);
+  const products = readFileSync(new URL('products.html', root), 'utf8');
+  const sitemap = readFileSync(new URL('sitemap.xml', root), 'utf8');
+  const llms = readFileSync(new URL('llms.txt', root), 'utf8');
+  const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  const cited = [...llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(match => match[1]);
+  assert.deepEqual(listed, cited);
+  assert.equal(listed.length, 6);
+  for (const url of listed) {
+    assert.equal(new URL(url).origin, origin);
+    assert.doesNotMatch(new URL(url).pathname, /^\/(?:account|founder|api|checkout|gateway|buy|webhooks)(?:\/|$)/);
+  }
+  assert.ok(products.includes('href="' + origin + '/products"'));
+  assert.ok(products.includes('content="' + origin + '/products"'));
+  assert.ok(!products.includes(origin + '/products.html'));
+  const graph = JSON.parse(products.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+  assert.equal(graph.find(node => node['@type'] === 'CollectionPage').url, origin + '/products');
+});

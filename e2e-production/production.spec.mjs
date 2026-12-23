@@ -130,7 +130,7 @@ test('Model Two product catalog is independent and does not promise external pro
     }
     await expect(page.getByText('Protecting this site only')).toBeVisible();
     await expect(page.getByText(/Other websites are not automatically covered/)).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://protect2.jussco.company/products.html');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://protect2.jussco.company/products');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await page.screenshot({ path: `test-results/model-two-products-${width}.png` });
