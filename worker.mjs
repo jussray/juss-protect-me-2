@@ -53,6 +53,18 @@ const RESPONSE_HEADERS = Object.freeze({
   'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests",
 });
 
+function isPrivateIndexPath(path) {
+  for (let i = 0; i < 3; i += 1) {
+    try {
+      const decoded = decodeURIComponent(path);
+      if (decoded === path) break;
+      path = decoded;
+    } catch { break; }
+  }
+  path = path.replace(/\\/g, '/').replace(/\/{2,}/g, '/').toLowerCase();
+  return /^\/(?:founder|account|checkout|api|gateway|buy|webhooks)(?:\/|$)/.test(path);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const result = await shield.fetch(request, env, ctx);
@@ -64,8 +76,9 @@ export default {
     if (path === '/founder' || path.startsWith('/founder/') || path === '/checkout' || path.startsWith('/checkout/') || path === '/buy' || path === '/account' || path === '/account/rotate' || path === '/account/policy') {
       headers.set('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests");
     }
-    if (path === '/api' || path.startsWith('/api/')) {
+    if (isPrivateIndexPath(path)) {
       headers.set('Cache-Control', 'no-store');
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
     }
     return new Response(result.body, {
       status: result.status,
