@@ -81,7 +81,7 @@ export async function evaluateCheck(store, user, body, env) {
   const rate = await memberRateReason(env, user.id);
   if (rate) reasons.push(rate);
   const policy = user.policy || {};
-  // FutureYouMe V11 boundary: normalizeTool owns missing/unknown tool
+  // FutureYouMe compatibility boundary: normalizeTool owns missing/unknown tool
   // decisions; only the normalized tool travels downstream, never body.tool.
   const allowlist = Array.isArray(policy.tools) && policy.tools.length ? new Set(policy.tools) : null;
   const normalized = normalizeTool(body?.tool, allowlist ?? new Set());
@@ -98,7 +98,9 @@ export async function evaluateCheck(store, user, body, env) {
   const toolKey = canon(tool);
   if (toolKey && DEFAULT_DENIED_TOOLS.some((d) => toolKey === d || toolKey.startsWith('admin'))) reasons.push('tool_denied_by_default');
   if (Array.isArray(policy.deniedTools) && policy.deniedTools.some((d) => canon(d) === toolKey)) reasons.push('tool_denied_by_member');
-  const content = typeof body?.content === 'string' ? body.content : '';
+  const suppliedContent = body?.content;
+  if (suppliedContent !== undefined && typeof suppliedContent !== 'string') reasons.push('invalid_content');
+  const content = typeof suppliedContent === 'string' ? suppliedContent : '';
   if (content.length > 65536) reasons.push('payload_too_large');
   if (CREDENTIAL_PATTERNS.some((re) => re.test(content)) || containsSecret(content)) reasons.push('credential_content_blocked');
   const loggableTool = tool && tool.length <= TOOL_NAME_MAX && TOOL_NAME_RE.test(tool) ? tool : null;
