@@ -69,3 +69,29 @@ test('primary navigation opens existing branded pages rather than scroll-only ga
   assert.match(home, /href="\/how-it-works"/);
   assert.match(home, /href="\/contact\.html"/);
 });
+
+
+test('public home and welcome retain their approved model-specific portrait, theme and headline', () => {
+  const root = new URL('../public/', import.meta.url);
+  const home = readFileSync(new URL('index.html', root), 'utf8');
+  const welcome = readFileSync(new URL('welcome.html', root), 'utf8');
+  const mode = /<body[^>]*data-protect-glass="(one|two)"/.exec(welcome)?.[1];
+  assert.ok(mode);
+  const expected = mode === 'one' ? '418 139 337 367' : '1236 137 285 369';
+  const headline = mode === 'one' ? 'Real Protection for Real People' : 'AI Agent Security for What Comes Next';
+  const features = mode === 'one' ? ['Device Safety','Identity Protection','Everyday Safety','Privacy First'] : ['AI Agent Control','Trusted Tools','Content Safety','Action Insights'];
+  for (const [html,id] of [[home,'hero-title'],[welcome,'welcome-title']]) {
+    const portrait = /<div class="pg-ref-portrait"[^>]*><svg viewBox="([^"]+)"[^>]*><image href="([^"]+)"/.exec(html);
+    assert.deepEqual(portrait?.slice(1), [expected,'/visual.webp']);
+    const title = new RegExp('<h1 id="' + id + '">([^]*?)</h1>').exec(html)?.[1];
+    assert.equal(title?.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(), headline);
+    if (mode === 'two') {
+      assert.match(html,/--pg-stage:#21103d/);
+      assert.doesNotMatch(html,/crest-art svg \{ filter:grayscale/);
+      assert.doesNotMatch(html,/pg-welcome-brand svg\s*\{[^}]*filter\s*:\s*(?:grayscale|sepia)/);
+    }
+  }
+  if (mode === 'two') assert.match(welcome,/pg-welcome-brand svg\{filter:none\}/);
+  for (const feature of features) assert.ok(home.includes('>' + feature + '</h3>'));
+  assert.doesNotMatch(welcome,/<form\b|Join Early Access|Get Early Access/);
+});

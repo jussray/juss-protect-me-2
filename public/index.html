@@ -190,11 +190,11 @@ body[data-protect-glass="one"] {
   --pg-accent:#ffd491; --pg-quiet:#f0ddc9;
 }
 body[data-protect-glass="two"] {
-  --pg-floor:#050712; --pg-stage:#101b3d; --pg-glow:#4966c94f;
-  --pg-solid:#0c1329; --pg-glass:rgba(11,18,39,.80);
-  --pg-soft:rgba(19,29,54,.75); --pg-edge:#e7c78673; --pg-focus:#a9d2ff;
-  --pg-accent:#ffe0a5; --pg-quiet:#e2e8ff;
-  --metal:#edc475; --metal2:#ffe7b2; --text:#fbf7ff; --muted:#dce3fa; --ring:#5577d34f; --line:#c4a56a60;
+  --pg-floor:#080411; --pg-stage:#21103d; --pg-glow:#9753f04f;
+  --pg-solid:#100921; --pg-glass:rgba(17,9,35,.76);
+  --pg-soft:rgba(35,14,64,.65); --pg-edge:#b67aff73; --pg-focus:#eac7ff;
+  --pg-accent:#e8bcff; --pg-quiet:#eae1f6;
+  --metal:#b675ff; --metal2:#efd7ff; --text:#fbf7ff; --muted:#e2d5f3; --ring:#a15aee4f; --line:#ac6fd360;
 }
 body[data-protect-glass] {
   background:radial-gradient(ellipse at 72% 7%,var(--pg-glow),transparent 59%),var(--pg-floor);
@@ -214,7 +214,7 @@ body[data-protect-glass] .hero {
     linear-gradient(130deg,var(--pg-floor),var(--pg-stage) 67%,var(--pg-floor));
 }
 body[data-protect-glass] .hero-portrait .portrait-picture { filter:none; }
-body[data-protect-glass="two"] .crest-art svg { filter:grayscale(1) sepia(1) saturate(2.25) brightness(1.06); }
+body[data-protect-glass="two"] .crest-art svg { filter:none; }
 body[data-protect-glass] :is(a,button,input,select,textarea,summary):focus-visible {
   outline:3px solid var(--pg-focus); outline-offset:4px;
 }
@@ -285,6 +285,17 @@ html:has(body[data-protect-glass]) {scrollbar-color:#a58d66 #100d18;scroll-paddi
 }
 @media(forced-colors:active){.pg-ref-portrait{opacity:.25}.pg-welcome p,.pg-welcome-brand,.pg-welcome-more,.pg-welcome-header,.pg-welcome .pg-welcome-card h1{color:CanvasText}.pg-welcome-action{background:Canvas;color:LinkText}}
 </style>
+<style>
+body[data-protect-glass="two"] .feature-icon svg{stroke:var(--metal2)}
+body[data-protect-glass="two"] .feature-icon svg .fillp{fill:var(--metal2)}
+body[data-protect-glass="two"] .pg-welcome-action{background:linear-gradient(120deg,#9f56ee,#d17bff);border-color:#d59aff;color:#160923}
+body[data-protect-glass="two"] .btn.primary{background:linear-gradient(120deg,#a964f6,#d180ff);color:#160923}
+body[data-protect-glass="two"] .hero h1 .h-gold{color:#c879ff}
+@media(forced-colors:active){body[data-protect-glass="two"] .pg-welcome-action,body[data-protect-glass="two"] .btn.primary{background:Canvas;color:LinkText;border-color:LinkText}}
+</style>
+<style>
+@media(min-width:1021px){[data-protect-glass] .pg-scene .pg-ref-portrait{width:min(58%,900px);height:clamp(445px,35vw,485px)}}
+</style>
 </head>
 <body data-protect-glass="two" class="violet">
 <header class="site-top" id="home"><div class="top-inner">
@@ -294,9 +305,9 @@ html:has(body[data-protect-glass]) {scrollbar-color:#a58d66 #100d18;scroll-paddi
 <div class="top-tagline" aria-hidden="true">Real People<br>Real Intelligence<br>A Safer Tomorrow</div>
 </div></header>
 <main>
-<section class="hero pg-scene" aria-labelledby="hero-title"><div class="pg-ref-portrait" aria-hidden="true"><svg viewBox="948 0 393 310" preserveAspectRatio="xMidYMid slice"><image href="/protect-welcome-reference.jpg" width="1536" height="1024"/></svg></div><p class="eyebrow hero-pill">AI Agents · Tool Calls · Edge Protection</p><div class="hero-inner">
+<section class="hero pg-scene" aria-labelledby="hero-title"><div class="pg-ref-portrait" aria-hidden="true"><svg viewBox="1236 137 285 369" preserveAspectRatio="xMidYMin slice"><image href="/visual.webp" width="1536" height="1024"/></svg></div><p class="eyebrow hero-pill">AI Agents · Tool Calls · Edge Protection</p><div class="hero-inner">
 <div class="hero-copy"><div class="product-mark"><div class="crest crest-art" aria-hidden="true"><svg viewBox="798 70 78 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="/visual.webp" x="0" y="0" width="1536" height="1024"/></svg></div><div><div class="product-name">Juss Protect Me 2</div><div class="model-id">MODEL TWO</div></div></div>
-<h1 id="hero-title">AI Agent Security <span>for What Comes Next</span></h1><p class="hero-lead">See how connected AI agents could use clearly defined permissions, trusted tools, and evidence-led decisions. Integration and paid access open only after verification.</p>
+<h1 id="hero-title">AI Agent Security <span>for <b class="h-gold">What Comes Next</b></span></h1><p class="hero-lead">See how connected AI agents could use clearly defined permissions, trusted tools, and evidence-led decisions. Integration and paid access open only after verification.</p>
 <div class="hero-availability" role="status"><span class="availability-light" aria-hidden="true"></span><strong>GATEWAY PREVIEW</strong><span>Connected-agent setup is not yet open</span></div>
 <div class="buttons"><a class="btn primary" href="/products#agent-control">Explore Agent Controls <span aria-hidden="true">→</span></a><a class="btn secondary" href="/how-it-works">See How It Works <span aria-hidden="true">↗</span></a></div>
 </div>
