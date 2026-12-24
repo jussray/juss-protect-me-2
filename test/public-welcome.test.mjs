@@ -52,3 +52,20 @@ test('public discovery lists only canonical marketing routes and preserves model
   const graph = JSON.parse(products.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
   assert.equal(graph.find(node => node['@type'] === 'CollectionPage').url, origin + '/products');
 });
+
+
+test('primary navigation opens existing branded pages rather than scroll-only gates', () => {
+  const root = new URL('../public/', import.meta.url);
+  const home = readFileSync(new URL('index.html', root), 'utf8');
+  const nav = /<nav aria-label="Primary navigation">([^]*?)<\/nav>/.exec(home)?.[1];
+  assert.ok(nav);
+  const links = [...nav.matchAll(/href="([^"]+)">([^<]+)<\/a>/g)].map(([,path,label])=>[label,path]);
+  assert.deepEqual(links, [['Home','/'],['Welcome','/welcome.html'],['Products','/products'],['Our Purpose','/about'],['Support','/support.html']]);
+  assert.match(home,/class="brand" href="\/"/);
+  for (const [,path] of links) {
+    const name = path === '/' ? 'index.html' : path.endsWith('.html') ? path.slice(1) : path.slice(1)+'.html';
+    assert.match(readFileSync(new URL(name, root),'utf8'), /<html\b/i);
+  }
+  assert.match(home, /href="\/how-it-works"/);
+  assert.match(home, /href="\/contact\.html"/);
+});
