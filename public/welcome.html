@@ -8,11 +8,11 @@ body[data-protect-glass="one"] {
   --pg-accent:#ffd491; --pg-quiet:#f0ddc9;
 }
 body[data-protect-glass="two"] {
-  --pg-floor:#050712; --pg-stage:#101b3d; --pg-glow:#4966c94f;
-  --pg-solid:#0c1329; --pg-glass:rgba(11,18,39,.80);
-  --pg-soft:rgba(19,29,54,.75); --pg-edge:#e7c78673; --pg-focus:#a9d2ff;
-  --pg-accent:#ffe0a5; --pg-quiet:#e2e8ff;
-  --metal:#edc475; --metal2:#ffe7b2; --text:#fbf7ff; --muted:#dce3fa; --ring:#5577d34f; --line:#c4a56a60;
+  --pg-floor:#080411; --pg-stage:#21103d; --pg-glow:#9753f04f;
+  --pg-solid:#100921; --pg-glass:rgba(17,9,35,.76);
+  --pg-soft:rgba(35,14,64,.65); --pg-edge:#b67aff73; --pg-focus:#eac7ff;
+  --pg-accent:#e8bcff; --pg-quiet:#eae1f6;
+  --metal:#b675ff; --metal2:#efd7ff; --text:#fbf7ff; --muted:#e2d5f3; --ring:#a15aee4f; --line:#ac6fd360;
 }
 body[data-protect-glass] {
   background:radial-gradient(ellipse at 72% 7%,var(--pg-glow),transparent 59%),var(--pg-floor);
@@ -32,7 +32,7 @@ body[data-protect-glass] .hero {
     linear-gradient(130deg,var(--pg-floor),var(--pg-stage) 67%,var(--pg-floor));
 }
 body[data-protect-glass] .hero-portrait .portrait-picture { filter:none; }
-body[data-protect-glass="two"] .crest-art svg { filter:grayscale(1) sepia(1) saturate(2.25) brightness(1.06); }
+body[data-protect-glass="two"] .crest-art svg { filter:none; }
 body[data-protect-glass] :is(a,button,input,select,textarea,summary):focus-visible {
   outline:3px solid var(--pg-focus); outline-offset:4px;
 }
@@ -95,11 +95,22 @@ html:has(body[data-protect-glass]) {scrollbar-color:#a58d66 #100d18;scroll-paddi
  @keyframes pg-welcome-drift{from{transform:scale(1)}to{transform:scale(1.035)}}
 }
 @media(forced-colors:active){.pg-ref-portrait{opacity:.25}.pg-welcome p,.pg-welcome-brand,.pg-welcome-more,.pg-welcome-header,.pg-welcome .pg-welcome-card h1{color:CanvasText}.pg-welcome-action{background:Canvas;color:LinkText}}
-[data-protect-glass="two"] .pg-welcome-brand svg{filter:grayscale(1) sepia(1) saturate(2.25) brightness(1.06)}
-</style></head>
+[data-protect-glass="two"] .pg-welcome-brand svg{filter:none}
+</style><style>
+body[data-protect-glass="two"] .feature-icon svg{stroke:var(--metal2)}
+body[data-protect-glass="two"] .feature-icon svg .fillp{fill:var(--metal2)}
+body[data-protect-glass="two"] .pg-welcome-action{background:linear-gradient(120deg,#9f56ee,#d17bff);border-color:#d59aff;color:#160923}
+body[data-protect-glass="two"] .btn.primary{background:linear-gradient(120deg,#a964f6,#d180ff);color:#160923}
+body[data-protect-glass="two"] .hero h1 .h-gold{color:#c879ff}
+@media(forced-colors:active){body[data-protect-glass="two"] .pg-welcome-action,body[data-protect-glass="two"] .btn.primary{background:Canvas;color:LinkText;border-color:LinkText}}
+</style>
+<style>
+@media(min-width:1021px){[data-protect-glass] .pg-scene .pg-ref-portrait{width:min(58%,900px);height:clamp(445px,35vw,485px)}}
+</style>
+</head>
  <body data-protect-glass="two"><header class="pg-welcome-header site-top"><a href="/" aria-label="Go to Juss Protect Me 2 home">JUSS &amp; CO.</a><small>Juss Protect Me 2</small></header>
- <main class="pg-welcome" aria-labelledby="welcome-title"><div class="pg-ref-portrait" aria-hidden="true"><svg viewBox="948 0 393 310" preserveAspectRatio="xMidYMid slice"><image href="/protect-welcome-reference.jpg" width="1536" height="1024"/></svg></div><section class="pg-welcome-card card">
+ <main class="pg-welcome" aria-labelledby="welcome-title"><div class="pg-ref-portrait" aria-hidden="true"><svg viewBox="1236 137 285 369" preserveAspectRatio="xMidYMin slice"><image href="/visual.webp" width="1536" height="1024"/></svg></div><section class="pg-welcome-card card">
  <div class="pg-welcome-brand"><svg viewBox="798 70 78 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="/visual.webp" x="0" y="0" width="1536" height="1024"/></svg><span>Juss Protect Me 2<br>Model Two</span></div>
- <h1 id="welcome-title">Protection for What Comes Next</h1><p>AI Agents · Tool Calls · Edge Protection</p><p>Gateway Preview. Connected-agent setup is not yet open.</p>
+ <h1 id="welcome-title">AI Agent Security for What Comes Next</h1><p>AI Agents · Tool Calls · Edge Protection</p><p>Gateway Preview. Connected-agent setup is not yet open.</p>
  <a class="pg-welcome-action" href="/">Enter Model Two <span aria-hidden="true"> →</span></a>
  <a class="pg-welcome-more" href="/how-it-works.html">How it works</a></section></main></body></html>
