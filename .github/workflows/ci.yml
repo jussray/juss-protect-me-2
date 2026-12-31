@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    name: Protect Me Model Two source and browser proof
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -21,6 +22,8 @@ jobs:
       - run: npm ci
       - name: Gate + Shield unit tests
         run: npm test
+      - name: Verify unique required CI check identity
+        run: node --test test/ci-check-identity.test.mjs
       - name: Gate runs on the example map
         run: python3 gate/worlds_gate.py examples/worlds.example.json examples/patches.example.json > /dev/null
       - name: Package contains only the allowlist (no dev state, git data, env files, internal profiles)
